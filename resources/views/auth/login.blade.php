@@ -96,11 +96,11 @@
                 </div>
             </form>
 
-            <!-- Quick Demo Accounts (UAS Evaluation Helper) -->
+            <!-- Quick Demo Accounts  -->
             <div class="mt-6 pt-5 border-t border-slate-100">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quick Demo Login (1-Click Fill)</span>
-                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">UAS Evaluator</span>
+                    
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="fillCreds('admin@cargotrace.test', 'password')"

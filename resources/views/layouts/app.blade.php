@@ -215,7 +215,7 @@
     <footer class="bg-white border-t border-slate-200 mt-auto py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <div>
-                <strong>CargoTrace</strong> &bull; Global Shipment Visibility & Tracking Platform &bull; Web Programming 2 UAS Final Project.
+                <strong>CargoTrace</strong> &bull; Global Shipment Visibility & Tracking Platform &bull; Global Maritime Visibility System.
             </div>
             <div>
                 Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline hover:text-slate-800">OpenStreetMap contributors</a> | Weather via <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline hover:text-slate-800">Open-Meteo API</a>.

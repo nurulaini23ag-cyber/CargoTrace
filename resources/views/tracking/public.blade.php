@@ -90,7 +90,7 @@
             <div class="px-4 py-2.5 bg-slate-950/80 backdrop-blur-md text-white flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-800/80 z-20 relative">
                 <div class="flex items-center gap-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-orange-400 flex items-center gap-1">
-                        <span>⚡</span> SIMULASI KAPAL STEP-BY-STEP
+                        <span>⚡</span> PROGRES PELAYARAN KAPAL
                     </span>
                     <button id="shopee-play-btn" type="button" class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-[11px] transition flex items-center gap-1 shadow-sm">
                         <span id="shopee-play-icon">▶️</span> <span id="shopee-play-text">Putar Step-by-Step</span>

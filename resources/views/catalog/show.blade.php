@@ -137,7 +137,7 @@
                 <!-- Instant Estimator Calculator -->
                 <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
                     <label class="text-xs font-bold text-slate-700 block">
-                        Simulasi Kuantitas Pembelian (Metrik Ton):
+                        Kuantitas Pembelian (Metrik Ton):
                     </label>
                     <div class="flex items-center gap-2">
                         <input type="number" id="calc-qty" min="1" max="1000" value="20"
@@ -182,7 +182,7 @@
                         <span>Beli Sekarang & Buka Payment Gateway</span>
                     </a>
                     <p class="text-[11px] text-slate-400 text-center">
-                        Simulasi pembayaran lengkap: Virtual Account, Kartu Kredit (3DS), L/C SWIFT, dan QRIS.
+                        Metode pembayaran lengkap: Virtual Account, Kartu Kredit (3DS), L/C SWIFT, dan QRIS.
                     </p>
                 </div>
             </div>
