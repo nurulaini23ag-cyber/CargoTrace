@@ -16,6 +16,15 @@ class CatalogController extends Controller
      */
     public function index(Request $request): View
     {
+        // Auto-seed if products table is empty or explicitly requested
+        if ($request->has('reseed') || Product::count() === 0) {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+            } catch (\Throwable $e) {
+                // Ignore if seeder encounters duplicate or concurrent locks
+            }
+        }
+
         $query = Product::with(['category', 'originCountry']);
 
         // Filter by category slug or name
@@ -70,6 +79,12 @@ class CatalogController extends Controller
      */
     public function show(string $slug): View
     {
+        if (Product::count() === 0) {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+            } catch (\Throwable $e) {}
+        }
+
         $product = Product::with(['category', 'originCountry'])
             ->where('slug', $slug)
             ->orWhere('id', $slug)
