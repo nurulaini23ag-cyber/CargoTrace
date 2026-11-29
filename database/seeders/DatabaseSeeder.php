@@ -991,6 +991,10 @@ class DatabaseSeeder extends Seeder
 
         // Seed each shipment and its related records
         foreach ($shipmentsData as $s) {
+            if (Shipment::where('shipment_number', $s['number'])->exists()) {
+                continue;
+            }
+
             $expectedArrival = $now->copy()->addDays($s['arr_add_days']);
             $estimatedArrival = $s['delay_hours'] > 0
                 ? $expectedArrival->copy()->addHours((int)$s['delay_hours'])
