@@ -22,6 +22,14 @@
             <p class="text-sm md:text-base text-slate-300 mt-2 leading-relaxed">
                 Beli batch komoditas kopi dan kakao pilihan langsung dari koperasi perkebunan terverifikasi dengan kontrak perdagangan internasional CIF, pembayaran multi-channel escrow aman, dan pelacakan rute kargo laut real-time.
             </p>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <a href="{{ route('orders.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition">
+                    <span>🛒</span> Buat Pesanan / Order Komoditas
+                </a>
+                <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition">
+                    <span>📋</span> Riwayat Pesanan Saya
+                </a>
+            </div>
         </div>
         <div class="absolute right-4 bottom-2 opacity-15 text-8xl pointer-events-none select-none hidden lg:block">
             ☕🍫
@@ -186,10 +194,18 @@
             <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-200 shadow-sm">
                 <span class="text-5xl block mb-3">📦</span>
                 <h3 class="text-lg font-bold text-slate-800">Tidak ada produk komoditas yang cocok</h3>
-                <p class="text-xs text-slate-500 mt-1">Coba gunakan filter lain atau reset pencarian Anda.</p>
-                <a href="{{ route('catalog.index') }}" class="mt-4 inline-block px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">
-                    Lihat Semua Komoditas
-                </a>
+                <p class="text-xs text-slate-500 mt-1">Coba gunakan filter lain atau muat ulang katalog data produk.</p>
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                    <a href="{{ route('orders.create') }}" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow-md transition inline-flex items-center gap-1.5">
+                        <span>🛒</span> Buat Pesanan / Order Langsung
+                    </a>
+                    <a href="{{ route('catalog.index', ['reseed' => 1]) }}" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+                        <span>🔄</span> Muat Ulang Katalog Produk
+                    </a>
+                    <a href="{{ route('catalog.index') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Reset Filter
+                    </a>
+                </div>
             </div>
         @endforelse
     </div>

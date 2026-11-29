@@ -24,6 +24,12 @@ class OrderController extends Controller
      */
     public function create(Request $request): View
     {
+        if (Product::count() === 0) {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+            } catch (\Throwable $e) {}
+        }
+
         $productId = $request->get('product_id');
         $productSlug = $request->get('product');
 
