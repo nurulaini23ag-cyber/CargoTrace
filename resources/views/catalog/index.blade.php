@@ -178,15 +178,22 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="grid grid-cols-2 gap-2 pt-2">
-                        <a href="{{ route('catalog.show', $product->slug ?? $product->id) }}"
-                           class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl text-center transition">
-                            Lihat Rincian
-                        </a>
-                        <a href="{{ route('orders.create', ['product_id' => $product->id]) }}"
-                           class="py-2.5 px-3 bg-amber-600 hover:bg-amber-700 text-white font-black text-xs rounded-xl text-center shadow-md transition flex items-center justify-center gap-1">
-                            <span>🛒</span> Beli Batch Ini
-                        </a>
+                    <div class="grid {{ (Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator())) ? 'grid-cols-1' : 'grid-cols-2' }} gap-2 pt-2">
+                        @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+                            <a href="{{ route('catalog.show', $product->slug ?? $product->id) }}"
+                               class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl text-center transition">
+                                🔍 Lihat Spesifikasi Komoditas
+                            </a>
+                        @else
+                            <a href="{{ route('catalog.show', $product->slug ?? $product->id) }}"
+                               class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl text-center transition">
+                                Lihat Rincian
+                            </a>
+                            <a href="{{ route('orders.create', ['product_id' => $product->id]) }}"
+                               class="py-2.5 px-3 bg-amber-600 hover:bg-amber-700 text-white font-black text-xs rounded-xl text-center shadow-md transition flex items-center justify-center gap-1">
+                                <span>🛒</span> Beli Batch Ini
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

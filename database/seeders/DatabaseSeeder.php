@@ -1638,7 +1638,7 @@ class DatabaseSeeder extends Seeder
             ],
         ]);
 
-        // Sample Completed Order 2: JDE Peet's bought 18 MT Sumatra Mandheling
+        // Sample Completed Order 2: PT Nusantara Agri Komoditi bought 18 MT Sumatra Mandheling
         $trx2 = TradeTransaction::firstOrCreate(['transaction_id' => 'TR-2026-0002'], [
             'transaction_id' => 'TR-2026-0002',
             'transaction_type' => 'EXPORT',
@@ -1658,7 +1658,11 @@ class DatabaseSeeder extends Seeder
             'estimated_arrival_date' => now()->addDays(7),
             'incoterms' => 'CIF',
             'transaction_status' => 'Confirmed',
-            'notes' => 'Contract confirmed. Payment cleared via International Virtual Account.',
+            'notes' => json_encode([
+                'consignee_company' => 'PT Nusantara Agri Komoditi',
+                'consignee_address' => 'Jl. Iskandar Muda No. 42, Medan, Indonesia',
+                'contact_phone' => '+62 811 6543 210',
+            ]),
             'user_id' => $customer1->id,
         ]);
 
@@ -1680,6 +1684,103 @@ class DatabaseSeeder extends Seeder
                 'bank' => 'Bank Mandiri (Persero) Tbk',
                 'va_number' => '8820019283749201',
                 'ref_id' => 'MDR-20261118-0912',
+            ],
+        ]);
+
+        // Sample Pending Order 3: Blue Bottle Specialty Coffee (US) awaiting verification
+        $ethiopiaCoffee = $seededProducts['ethiopian-yirgacheffe-washed-specialty-coffee'] ?? $sumatraCoffee;
+        $trx3 = TradeTransaction::firstOrCreate(['transaction_id' => 'TR-2026-0003'], [
+            'transaction_id' => 'TR-2026-0003',
+            'transaction_type' => 'IMPORT',
+            'exporter_id' => $suppliers['ID']->id,
+            'importer_id' => $buyers['US']->id ?? $buyers['DE']->id,
+            'product_id' => $ethiopiaCoffee->id,
+            'quantity' => 20.00,
+            'unit' => 'MT',
+            'unit_price' => 7200.00,
+            'total_price' => 146610.48,
+            'currency' => 'USD',
+            'origin_country_id' => $countries['ID']->id,
+            'destination_country_id' => $countries['US']->id ?? $countries['NL']->id,
+            'departure_port' => 'Belawan Port, Medan',
+            'destination_port' => 'Port of Rotterdam (Rotterdam)',
+            'transaction_date' => now()->subDays(1),
+            'estimated_arrival_date' => now()->addDays(15),
+            'incoterms' => 'CIF',
+            'transaction_status' => 'Draft',
+            'notes' => json_encode([
+                'consignee_company' => 'Blue Bottle Specialty Coffee LLC',
+                'consignee_address' => '300 Webster St, Oakland, CA 94607, United States',
+                'contact_phone' => '+1 415 555 9821',
+            ]),
+            'user_id' => $customer4->id,
+        ]);
+
+        Payment::firstOrCreate(['payment_number' => 'PAY-2026-00003'], [
+            'payment_number' => 'PAY-2026-00003',
+            'trade_transaction_id' => $trx3->id,
+            'user_id' => $customer4->id,
+            'amount' => 146610.48,
+            'currency' => 'USD',
+            'payment_method' => Payment::METHOD_VA,
+            'payment_channel' => 'Bank Mandiri Escrow Virtual Account',
+            'virtual_account_number' => '8820098716253412',
+            'payment_status' => Payment::STATUS_PENDING,
+            'transaction_reference' => null,
+            'paid_at' => null,
+            'expires_at' => now()->addHours(24),
+            'gateway_response' => [
+                'status' => 'AWAITING_PAYMENT',
+                'order_id' => 'TR-2026-0003',
+                'amount' => 146610.48,
+            ],
+        ]);
+
+        // Sample Completed Order 4: JDE Peet's Roasters (Jan van Dijk)
+        $colombiaCoffee = $seededProducts['colombia-huila-supremo-sc17-18'] ?? $sumatraCoffee;
+        $trx4 = TradeTransaction::firstOrCreate(['transaction_id' => 'TR-2026-0004'], [
+            'transaction_id' => 'TR-2026-0004',
+            'transaction_type' => 'IMPORT',
+            'exporter_id' => $suppliers['ID']->id,
+            'importer_id' => $buyers['NL']->id,
+            'product_id' => $colombiaCoffee->id,
+            'quantity' => 15.00,
+            'unit' => 'MT',
+            'unit_price' => 5800.00,
+            'total_price' => 87000.00,
+            'currency' => 'USD',
+            'origin_country_id' => $countries['ID']->id,
+            'destination_country_id' => $countries['NL']->id,
+            'departure_port' => 'Belawan Port, Medan',
+            'destination_port' => 'Port of Rotterdam',
+            'transaction_date' => now()->subDays(5),
+            'estimated_arrival_date' => now()->addDays(11),
+            'incoterms' => 'CIF',
+            'transaction_status' => 'Confirmed',
+            'notes' => json_encode([
+                'consignee_company' => 'JDE Peet\'s European Supply Chain B.V.',
+                'consignee_address' => 'Oosterdoksstraat 80, 1011 DK Amsterdam, Netherlands',
+                'contact_phone' => '+31 20 555 8900',
+            ]),
+            'user_id' => $customer2->id,
+        ]);
+
+        Payment::firstOrCreate(['payment_number' => 'PAY-2026-00004'], [
+            'payment_number' => 'PAY-2026-00004',
+            'trade_transaction_id' => $trx4->id,
+            'user_id' => $customer2->id,
+            'amount' => 87000.00,
+            'currency' => 'USD',
+            'payment_method' => Payment::METHOD_CC,
+            'payment_channel' => 'International Corporate Visa Card',
+            'payment_status' => Payment::STATUS_SUCCESS,
+            'transaction_reference' => 'CT-GW-CC-7719283',
+            'paid_at' => now()->subDays(5),
+            'expires_at' => now()->addDays(30),
+            'gateway_response' => [
+                'status' => 'SETTLED',
+                'card_brand' => 'VISA',
+                'card_last4' => '4242',
             ],
         ]);
     }

@@ -45,87 +45,92 @@
     <!-- Top Navigation Bar -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
+            <div class="flex items-center justify-between h-16 gap-2">
                 <!-- Brand / Logo -->
-                <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 shrink-0">
                     <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
-                        <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-white shadow">
+                        <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-white shadow text-sm">
                             CT
                         </div>
-                        <span class="text-xl font-bold tracking-tight text-white">Cargo<span class="text-sky-400">Trace</span></span>
+                        <span class="text-lg font-bold tracking-tight text-white">Cargo<span class="text-sky-400">Trace</span></span>
                     </a>
-                    <span class="hidden md:inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-950 text-sky-300 border border-sky-800/60">
-                        Global Visibility MVP
-                    </span>
                 </div>
 
                 <!-- Navigation Links -->
                 @auth
-                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
-                    <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                <nav class="hidden md:flex items-center space-x-1 text-xs lg:text-sm font-medium">
+                    <a href="{{ route('dashboard') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         Dashboard
                     </a>
-                    <a href="{{ route('map.index') }}" class="px-3 py-2 rounded-md transition flex items-center gap-1.5 {{ request()->routeIs('map.*') ? 'bg-[#C49A55] text-slate-900 font-bold' : 'text-[#E8D7B9] hover:bg-slate-800 hover:text-white' }}">
-                        <span>🌍</span> Global Map
-                    </a>
-                    <a href="{{ route('catalog.index') }}" class="px-3 py-2 rounded-md transition flex items-center gap-1.5 {{ request()->routeIs('catalog.*') ? 'bg-amber-600 text-white font-bold' : 'text-amber-200 hover:bg-slate-800 hover:text-white' }}">
-                        <span>☕</span> Commodity Trading
-                    </a>
-                    <a href="{{ route('orders.index') }}" class="px-3 py-2 rounded-md transition flex items-center gap-1.5 {{ request()->routeIs('orders.*') || request()->routeIs('payments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                        <span>📋</span> My Orders
-                    </a>
-                    <a href="{{ route('shipments.index') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('shipments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
+                    @if(Auth::user()->isCustomer())
+                        <a href="{{ route('catalog.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('catalog.*') ? 'bg-amber-600 text-white font-bold' : 'text-amber-200 hover:bg-slate-800 hover:text-white' }}">
+                            <span>☕</span> Katalog Komoditas
+                        </a>
+                        <a href="{{ route('orders.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('orders.*') || request()->routeIs('payments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <span>📋</span> Pesanan Saya
+                        </a>
+                    @else
+                        <a href="{{ route('map.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('map.*') ? 'bg-[#C49A55] text-slate-900 font-bold' : 'text-[#E8D7B9] hover:bg-slate-800 hover:text-white' }}">
+                            <span>🌍</span> Global Map
+                        </a>
+                        <a href="{{ route('orders.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('orders.*') || request()->routeIs('payments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <span>📋</span> Pesanan Customer
+                        </a>
+                    @endif
+
+                    <a href="{{ route('shipments.index') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('shipments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         Shipments
                     </a>
-                    <a href="{{ route('tracking.public') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('tracking.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                        Public Tracking
-                    </a>
+
+                    @if(Auth::user()->isCustomer())
+                        <a href="{{ route('tracking.public') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('tracking.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            Public Tracking
+                        </a>
+                    @endif
 
                     @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
-                        <a href="{{ route('locations.index') }}" class="px-3 py-2 rounded-md transition flex items-center gap-1.5 {{ request()->routeIs('locations.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                            <span>📍</span> Ports & Locations
+                        <a href="{{ route('locations.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('locations.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <span>📍</span> Ports
                         </a>
                     @endif
 
                     @if(Auth::user()->isAdmin())
-                        <a href="{{ route('carriers.index') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('carriers.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <a href="{{ route('carriers.index') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('carriers.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             Carriers
                         </a>
-                        <a href="{{ route('users.index') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('users.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <a href="{{ route('users.index') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('users.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             Users
                         </a>
-                        <a href="{{ route('audit_logs.index') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('audit_logs.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <a href="{{ route('audit_logs.index') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('audit_logs.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             Audit Logs
-                        </a>
-                        <a href="{{ route('settings.index') }}" class="px-3 py-2 rounded-md transition {{ request()->routeIs('settings.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                            Rules & Config
                         </a>
                     @endif
                 </nav>
 
                 <!-- Right profile & notifications -->
-                <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 shrink-0">
                     <!-- Notifications Link with Live FX & Weather Indicator -->
-                    <a href="{{ route('notifications.index') }}" class="relative p-2 text-slate-300 hover:text-white transition rounded-xl hover:bg-slate-800 flex items-center gap-1.5" title="Market News, FX & Global Port Weather">
+                    <a href="{{ route('notifications.index') }}" class="relative p-1.5 text-slate-300 hover:text-white transition rounded-xl hover:bg-slate-800 flex items-center gap-1" title="Market News, FX & Global Port Weather">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
-                        <span class="hidden lg:inline text-[11px] font-bold text-amber-300 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-500/40">
-                            Live FX & Weather
+                        <span class="hidden xl:inline text-[10px] font-bold text-amber-300 bg-amber-950/70 px-1.5 py-0.5 rounded-full border border-amber-500/40">
+                            FX & Cuaca
                         </span>
                         @php $unreadCount = Auth::user()->unreadNotificationsCount(); @endphp
                         @if($unreadCount > 0)
-                            <span class="absolute top-1 right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full animate-pulse">
+                            <span class="absolute top-0.5 right-0.5 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full animate-pulse">
                                 {{ $unreadCount }}
                             </span>
                         @endif
                     </a>
 
-                    <!-- User role badge -->
-                    <div class="flex items-center space-x-2 border-l border-slate-700 pl-3">
+                    <!-- User role badge & Sign Out -->
+                    <div class="flex items-center space-x-2 border-l border-slate-700 pl-2">
                         <div class="text-right hidden sm:block">
-                            <div class="text-xs font-semibold text-white">{{ Auth::user()->name }}</div>
-                            <span class="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold uppercase
+                            <div class="text-xs font-semibold text-white leading-tight truncate max-w-[140px]">{{ Auth::user()->name }}</div>
+                            <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase
                                 @if(Auth::user()->isAdmin()) bg-purple-900 text-purple-200 border border-purple-700
                                 @elseif(Auth::user()->isOperator()) bg-emerald-900 text-emerald-200 border border-emerald-700
                                 @else bg-sky-900 text-sky-200 border border-sky-700 @endif">
@@ -136,7 +141,7 @@
                         <!-- Logout Form -->
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
-                            <button type="submit" class="px-2.5 py-1.5 rounded text-xs font-medium bg-slate-800 hover:bg-red-900/60 hover:text-red-300 text-slate-300 transition border border-slate-700">
+                            <button type="submit" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-red-900/60 hover:text-red-300 text-slate-200 transition border border-slate-700 whitespace-nowrap">
                                 Sign Out
                             </button>
                         </form>

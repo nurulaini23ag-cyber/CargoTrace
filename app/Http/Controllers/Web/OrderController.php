@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\TradeTransaction;
+use App\Models\Shipment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,8 +23,12 @@ class OrderController extends Controller
     /**
      * Show the commodity order and checkout form.
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if (!Auth::user()->isCustomer()) {
+            return redirect()->route('orders.index')->with('info', 'Akun Administrator / Operator bertugas memverifikasi pesanan customer, bukan untuk melakukan pembelian komoditas.');
+        }
+
         if (Product::count() === 0) {
             try {
                 \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
@@ -66,6 +71,10 @@ class OrderController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (!Auth::user()->isCustomer()) {
+            return redirect()->route('orders.index')->with('error', 'Hanya akun Customer yang dapat membuat pesanan komoditas.');
+        }
+
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity_mt' => 'required|numeric|min:1|max:1000',
@@ -212,7 +221,7 @@ class OrderController extends Controller
         ]);
 
         return redirect()->route('payments.show', $payment->id)
-            ->with('success', 'Pesanan komoditas ' . $product->name . ' berhasil dibuat. Silakan selesaikan pembayaran melalui simulasi payment gateway berikut.');
+            ->with('success', 'Pesanan komoditas ' . $product->name . ' berhasil dibuat. Silakan selesaikan pembayaran melalui payment gateway berikut.');
     }
 
     /**
@@ -226,6 +235,7 @@ class OrderController extends Controller
             'product.category',
             'exporter',
             'importer',
+            'user',
             'payment',
             'shipment',
         ]);
@@ -260,5 +270,106 @@ class OrderController extends Controller
         $orderMeta = json_decode($transaction->notes ?? '[]', true) ?: [];
 
         return view('orders.show', compact('transaction', 'orderMeta'));
+    }
+
+    /**
+     * Admin/Operator action: Confirm & verify customer payment.
+     */
+    public function confirmPayment(Request $request, int $id): RedirectResponse
+    {
+        $user = Auth::user();
+        if (!$user->isAdmin() && !$user->isOperator()) {
+            abort(403, 'Hanya Administrator atau Operator yang berwenang mengonfirmasi pembayaran customer.');
+        }
+
+        $transaction = TradeTransaction::with(['payment', 'product', 'importer.user', 'user'])->findOrFail($id);
+        $payment = $transaction->payment;
+
+        if (!$payment) {
+            $payment = Payment::create([
+                'payment_number' => 'PAY-2026-' . str_pad($transaction->id, 5, '0', STR_PAD_LEFT),
+                'trade_transaction_id' => $transaction->id,
+                'user_id' => $transaction->user_id ?? $user->id,
+                'amount' => $transaction->total_price,
+                'currency' => $transaction->currency ?: 'USD',
+                'payment_method' => Payment::METHOD_VA,
+                'payment_channel' => 'Admin Verified Escrow Settlement',
+                'payment_status' => Payment::STATUS_SUCCESS,
+                'paid_at' => now(),
+                'transaction_reference' => 'ADM-CONFIRM-' . strtoupper(Str::random(8)),
+            ]);
+        } else {
+            $payment->update([
+                'payment_status' => Payment::STATUS_SUCCESS,
+                'paid_at' => now(),
+                'transaction_reference' => $payment->transaction_reference ?: ('ADM-CONFIRM-' . strtoupper(Str::random(8))),
+                'gateway_response' => array_merge($payment->gateway_response ?: [], [
+                    'verified_by_admin' => $user->name,
+                    'verified_at' => now()->toIso8601String(),
+                    'status' => 'SETTLED',
+                ]),
+            ]);
+        }
+
+        $transaction->update([
+            'transaction_status' => 'confirmed',
+        ]);
+
+        // Auto-create shipment if not exists yet
+        $shipment = Shipment::where('trade_transaction_id', $transaction->id)->first();
+        if (!$shipment) {
+            $orderMeta = json_decode($transaction->notes ?? '[]', true) ?: [];
+            $originId = $orderMeta['origin_id'] ?? 1;
+            $destinationId = $orderMeta['destination_id'] ?? 8;
+            $carrierId = $orderMeta['carrier_id'] ?? 1;
+
+            $origin = Location::find($originId) ?? Location::first();
+            $destination = Location::find($destinationId) ?? Location::skip(7)->first();
+            $carrier = Carrier::find($carrierId) ?? Carrier::first();
+
+            $nextShipmentSeq = (Shipment::max('id') ?? 0) + 1;
+            $shipmentNumber = 'CTC-2026-' . str_pad($nextShipmentSeq, 4, '0', STR_PAD_LEFT);
+            $trackingNumber = 'TRC-2026-' . strtoupper(Str::random(6));
+
+            $carrierVesselNames = [
+                'Maersk' => 'MV Maersk ' . ($origin?->city ?: 'Maritime'),
+                'MSC' => 'MSC ' . ($origin?->city ?: 'Ocean'),
+                'CMA CGM' => 'CMA CGM ' . ($destination?->city ?: 'Express'),
+                'Hapag-Lloyd' => 'Hapag-Lloyd ' . ($destination?->city ?: 'Trader'),
+                'Evergreen' => 'Evergreen ' . ($origin?->city ?: 'Voyager'),
+            ];
+
+            $vesselName = 'MV ' . ($carrier?->name ?? 'Maritime') . ' ' . ($origin?->city ?? 'Express');
+            if ($carrier) {
+                foreach ($carrierVesselNames as $key => $vName) {
+                    if (stripos($carrier->name, $key) !== false) {
+                        $vesselName = $vName;
+                        break;
+                    }
+                }
+            }
+
+            Shipment::create([
+                'shipment_number' => $shipmentNumber,
+                'tracking_number' => $trackingNumber,
+                'customer_id' => $transaction->user_id ?? $user->id,
+                'carrier_id' => $carrier?->id ?? 1,
+                'origin_id' => $origin?->id ?? 1,
+                'destination_id' => $destination?->id ?? 8,
+                'cargo_type' => $transaction->product?->name ?? 'Specialty Commodity Batch',
+                'weight' => ($transaction->quantity ?: 20) * 1000.0,
+                'volume' => ($transaction->quantity ?: 20) * 2.0,
+                'current_status' => Shipment::STATUS_CREATED,
+                'vessel_carrier' => $vesselName,
+                'expected_departure' => now()->addDays(2),
+                'expected_arrival' => now()->addDays(16),
+                'estimated_arrival' => now()->addDays(16),
+                'trade_transaction_id' => $transaction->id,
+            ]);
+        }
+
+        $customerName = $transaction->importer?->company_name ?? ($transaction->user?->name ?? 'Customer');
+        return redirect()->route('orders.index')
+            ->with('success', "Pembayaran pesanan {$transaction->transaction_id} atas nama '{$customerName}' berhasil diverifikasi dan dikonfirmasi LUNAS.");
     }
 }

@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{id}/confirm-payment', [OrderController::class, 'confirmPayment'])->name('orders.confirm_payment');
 
     // Payment Gateway Simulator & Commercial Invoice
     Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');

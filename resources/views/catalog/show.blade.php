@@ -174,17 +174,29 @@
                 </div>
 
                 <!-- Checkout CTA Button -->
-                <div class="space-y-2">
-                    <a id="btn-proceed-order"
-                       href="{{ route('orders.create', ['product_id' => $product->id, 'quantity' => 20]) }}"
-                       class="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-black text-sm rounded-xl text-center shadow-lg transition flex items-center justify-center gap-2">
-                        <span>🛒</span>
-                        <span>Beli Sekarang & Buka Payment Gateway</span>
-                    </a>
-                    <p class="text-[11px] text-slate-400 text-center">
-                        Metode pembayaran lengkap: Virtual Account, Kartu Kredit (3DS), L/C SWIFT, dan QRIS.
-                    </p>
-                </div>
+                @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+                    <div class="p-4 bg-slate-100 rounded-xl text-center border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold text-slate-700 block">Mode Administrator / Operator</span>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Akun Anda bertugas memverifikasi pesanan customer, bukan untuk melakukan pembelian komoditas.
+                        </p>
+                        <a href="{{ route('orders.index') }}" class="inline-block px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition">
+                            Lihat Pesanan Customer &rarr;
+                        </a>
+                    </div>
+                @else
+                    <div class="space-y-2">
+                        <a id="btn-proceed-order"
+                           href="{{ route('orders.create', ['product_id' => $product->id, 'quantity' => 20]) }}"
+                           class="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-black text-sm rounded-xl text-center shadow-lg transition flex items-center justify-center gap-2">
+                            <span>🛒</span>
+                            <span>Beli Sekarang & Buka Payment Gateway</span>
+                        </a>
+                        <p class="text-[11px] text-slate-400 text-center">
+                            Metode pembayaran lengkap: Virtual Account, Kartu Kredit (3DS), L/C SWIFT, dan QRIS.
+                        </p>
+                    </div>
+                @endif
             </div>
         </div>
 
