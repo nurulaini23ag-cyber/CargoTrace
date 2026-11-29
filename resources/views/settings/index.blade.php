@@ -6,18 +6,18 @@
 <div class="max-w-4xl mx-auto space-y-6">
     <div>
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Business Rules & Scenario Configuration</h1>
-        <p class="text-sm text-slate-500">Configure delay detection thresholds and UAS student group scenario parameters</p>
+        <p class="text-sm text-slate-500">Configure delay detection thresholds and Business rule parameters</p>
     </div>
 
     <!-- Group Scenario Presets Card (Slide 20 & 23) -->
     <div class="bg-gradient-to-r from-sky-900 to-indigo-900 text-white p-6 rounded-xl shadow-md space-y-4">
         <div>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-500/30 text-sky-200 border border-sky-400/40">
-                UAS Group Scenario Selector (Slide 23)
+                Operational Scenario Selector
             </span>
             <h2 class="text-lg font-bold mt-1 text-white">Active Scenario: Group {{ $settings['group_scenario'] ?? 'A' }}</h2>
             <p class="text-xs text-sky-200/90">
-                Click any preset below to instantly reconfigure system business rules, delay thresholds, and case studies to match the specific UAS defense scenario.
+                Click any preset below to instantly reconfigure system business rules, delay thresholds, and case studies to match the specific operational scenario.
             </p>
         </div>
 

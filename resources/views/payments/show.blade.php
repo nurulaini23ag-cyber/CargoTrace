@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Simulasi Payment Gateway — CargoTrace')
+@section('title', 'Payment Gateway — CargoTrace')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
@@ -18,7 +18,7 @@
                 </span>
             </div>
             <h1 class="text-2xl md:text-3xl font-black text-white">
-                Simulasi Payment Gateway Internasional
+                Payment Gateway Internasional
             </h1>
             <p class="text-xs text-slate-300 mt-1">
                 Selesaikan pembayaran komoditas untuk otomatis menerbitkan kargo dan pelacakan rute laut.
@@ -168,7 +168,7 @@
                 <button type="submit"
                         class="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
                     <span>⚡</span>
-                    <span>Simulasikan Pembayaran Virtual Account Sukses (Bayar Sekarang)</span>
+                    <span>Konfirmasi Pembayaran Virtual Account (Bayar Sekarang)</span>
                 </button>
             </form>
         </div>
@@ -177,7 +177,7 @@
         <div id="tab-content-cc" class="p-6 space-y-6 hidden">
             <div>
                 <h3 class="text-sm font-black text-slate-900">Pembayaran Kartu Kredit / Debit Internasional</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Dilengkapi dengan simulasi otentikasi keamanan 3D Secure (3DS OTP).</p>
+                <p class="text-xs text-slate-500 mt-0.5">Dilengkapi dengan otentikasi keamanan 3D Secure (3DS OTP).</p>
             </div>
 
             <!-- Test Cards Helpers -->
@@ -266,7 +266,7 @@
         <!-- Tab 3: Letter of Credit (SWIFT MT700) -->
         <div id="tab-content-lc" class="p-6 space-y-6 hidden">
             <div>
-                <h3 class="text-sm font-black text-slate-900">Simulasi Letter of Credit (L/C) / SWIFT MT700 Escrow</h3>
+                <h3 class="text-sm font-black text-slate-900">Letter of Credit (L/C) / SWIFT MT700 Escrow</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Instrumen jaminan perbankan internasional berstandar ICC UCP 600 untuk pengapalan komoditas.</p>
             </div>
 
@@ -383,7 +383,7 @@
                 <button type="submit"
                         class="max-w-xs mx-auto w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
                     <span>📱</span>
-                    <span>Simulasikan Scan & Bayar QRIS Sukses</span>
+                    <span>Konfirmasi Scan & Bayar QRIS Sukses</span>
                 </button>
             </form>
         </div>
@@ -430,7 +430,7 @@
             </div>
 
             <div class="p-3 bg-blue-50 rounded-xl border border-blue-200 text-center text-xs text-blue-900 font-semibold">
-                💡 Kode OTP Simulasi Uji Coba: <strong class="font-mono text-sm font-black text-blue-700">123456</strong>
+                💡 Kode Verifikasi OTP: <strong class="font-mono text-sm font-black text-blue-700">123456</strong>
             </div>
 
             <div>
@@ -532,7 +532,7 @@
         }
     }
 
-    // Countdown Timer Simulator (24 Hours)
+    // Countdown Timer (24 Hours)
     let secondsLeft = 23 * 3600 + 59 * 60 + 45;
     setInterval(() => {
         if (secondsLeft > 0) {

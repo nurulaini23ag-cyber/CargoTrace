@@ -249,7 +249,7 @@
                         <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700 text-[10px]">
                             <button type="button" onclick="setSailingSpeed(1)" id="speed-1" class="speed-btn px-2 py-1 rounded-lg font-bold transition bg-sky-600 text-white cursor-pointer">1x Real</button>
                             <button type="button" onclick="setSailingSpeed(5)" id="speed-5" class="speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">5x Cruise</button>
-                            <button type="button" onclick="setSailingSpeed(20)" id="speed-20" class="speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">20x Sim</button>
+                            <button type="button" onclick="setSailingSpeed(20)" id="speed-20" class="speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">20x Fast</button>
                             <button type="button" onclick="togglePlayPause()" id="btn-play-pause" class="speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer"><span id="play-text">Pause</span></button>
                         </div>
                     </div>

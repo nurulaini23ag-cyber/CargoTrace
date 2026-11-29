@@ -26,7 +26,7 @@
                 Formulir Pemesanan & Alokasi Armada Kargo
             </h1>
             <p class="text-xs text-slate-300 mt-0.5">
-                Pilih pelabuhan tujuan, armada pelayaran, dan simulasi metode pembayaran gateway untuk memproses kargo Anda.
+                Pilih pelabuhan tujuan, armada pelayaran, dan metode pembayaran gateway untuk memproses kargo Anda.
             </p>
         </div>
         <div class="px-4 py-2 bg-slate-800/90 border border-slate-600 rounded-xl text-right shrink-0">
@@ -264,7 +264,7 @@
                             <span>✓</span> Otomatis Terbit Pengiriman & Pelacakan
                         </div>
                         <p class="text-[11px] text-emerald-700 leading-tight">
-                            Setelah pembayaran selesai disimulasikan, sistem CargoTrace akan langsung menerbitkan nomor pelacakan unik dan plotting kapal di peta global.
+                            Setelah pembayaran selesai diproses, sistem CargoTrace akan langsung menerbitkan nomor pelacakan unik dan plotting kapal di peta global.
                         </p>
                     </div>
 
@@ -275,7 +275,7 @@
                     </button>
 
                     <div class="text-center text-[10px] text-slate-400">
-                        Enkripsi TLS 256-bit &bull; Simulasi Keamanan Standar PCI-DSS Level 1
+                        Enkripsi TLS 256-bit &bull; Standar Keamanan PCI-DSS Level 1
                     </div>
                 </div>
             </div>

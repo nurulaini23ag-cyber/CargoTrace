@@ -218,7 +218,7 @@
                     <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700 text-[10px]">
                         <button type="button" onclick="setAisSimSpeed(1)" id="sim-btn-1" class="sim-speed-btn px-2 py-1 rounded-lg font-bold transition bg-sky-600 text-white cursor-pointer">1x Real</button>
                         <button type="button" onclick="setAisSimSpeed(5)" id="sim-btn-5" class="sim-speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">5x Cruise</button>
-                        <button type="button" onclick="setAisSimSpeed(20)" id="sim-btn-20" class="sim-speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">20x Sim</button>
+                        <button type="button" onclick="setAisSimSpeed(20)" id="sim-btn-20" class="sim-speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">20x Fast</button>
                         <button type="button" onclick="setAisSimSpeed(0)" id="sim-btn-0" class="sim-speed-btn px-2 py-1 rounded-lg font-bold transition text-slate-300 hover:text-white cursor-pointer">Pause</button>
                     </div>
                 </div>
