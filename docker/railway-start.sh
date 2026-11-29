@@ -47,18 +47,9 @@ fi
 # Run database migrations safely
 php artisan migrate --force
 
-# Seed initial demo data if products or users are missing
-PROD_COUNT=$(php -r "
-require 'vendor/autoload.php';
-\$app = require_once 'bootstrap/app.php';
-\$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-try { echo \App\Models\Product::count(); } catch (\Throwable \$e) { echo 0; }
-" 2>/dev/null || echo "0")
-
-if [ "$PROD_COUNT" = "0" ]; then
-    echo "Products table is empty. Seeding CargoTrace demo data..."
-    php artisan db:seed --force
-fi
+# Seed initial demo data safely (idempotent firstOrCreate)
+echo "Seeding CargoTrace demo and commodity catalog data..."
+php artisan db:seed --force
 
 # Start Laravel HTTP server on Railway dynamic PORT
 echo "Starting CargoTrace server on port ${PORT:-8080}..."
