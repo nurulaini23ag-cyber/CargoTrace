@@ -1,0 +1,398 @@
+{
+  "info": {
+    "_postman_id": "cargotrace-api-v1-collection",
+    "name": "CargoTrace REST API - Technical Documentation",
+    "description": "Dokumentasi Resmi REST API CargoTrace Platform untuk Perdagangan Komoditas & Pelacakan Kargo Maritim Global.\nMahasiswa: Nurul Aini (NIM: 250180102)\nUniversitas Malikussaleh - 2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://nurulaini.up.railway.app",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "your_sanctum_bearer_token_here",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. System Health & Diagnostics",
+      "item": [
+        {
+          "name": "Health Check & DB Ping",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Memeriksa status runtime server, koneksi database MySQL, cache, dan versioning aplikasi."
+          },
+          "response": [
+            {
+              "name": "200 Healthy",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": \"healthy\",\n  \"timestamp\": \"2026-11-30T09:00:00Z\",\n  \"database\": \"connected\",\n  \"cache\": \"operational\",\n  \"app\": \"CargoTrace Global Maritime Visibility Platform\",\n  \"version\": \"1.0.0\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication (Sanctum)",
+      "item": [
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@cargotrace.test\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Mengautentikasi pengguna dan menerbitkan Bearer Token Sanctum."
+          },
+          "response": [
+            {
+              "name": "200 Login Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": \"success\",\n  \"token\": \"1|eXamPLeToKenSanctum981273981273\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"System Administrator\",\n    \"email\": \"admin@cargotrace.test\",\n    \"role\": \"admin\",\n    \"company_name\": \"CargoTrace Port Authority\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current Authenticated User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Commodity Trading & Catalog",
+      "item": [
+        {
+          "name": "List Commodity Catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/catalog?category=coffee&sort=featured",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "coffee"
+                },
+                {
+                  "key": "sort",
+                  "value": "featured"
+                }
+              ]
+            },
+            "description": "Menampilkan daftar komoditas kopi dan kakao ekspor berstandar internasional dengan filter kategori dan pencarian."
+          }
+        },
+        {
+          "name": "Create Commodity Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 1,\n  \"quantity_mt\": 20,\n  \"origin_id\": 1,\n  \"destination_id\": 8,\n  \"carrier_id\": 1,\n  \"consignee_company\": \"PT Nusantara Agri Komoditi\",\n  \"consignee_address\": \"Jl. Gatot Subroto No. 45, Jakarta, Indonesia\",\n  \"contact_phone\": \"+62 811 1234 5678\",\n  \"payment_method\": \"VIRTUAL_ACCOUNT\",\n  \"bank_channel\": \"Bank Mandiri\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Payments & Escrow Settlement",
+      "item": [
+        {
+          "name": "Process Payment (Execute Settlement)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_method\": \"VIRTUAL_ACCOUNT\",\n  \"payment_channel\": \"Bank Mandiri Escrow Virtual Account\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/1/process",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments",
+                "1",
+                "process"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Confirm Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/1/confirm-payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "1",
+                "confirm-payment"
+              ]
+            },
+            "description": "Endpoint khusus peran Administrator/Operator untuk mengonfirmasi pelunasan tagihan customer secara manual."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Shipments & Live Maritime Tracking",
+      "item": [
+        {
+          "name": "Get All Shipments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments?status=IN_TRANSIT",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "shipments"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "IN_TRANSIT"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Public Cargo Tracking (Shopee-Style Timeline)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/track?q=CTC-2026-0001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "track"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "CTC-2026-0001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Live Global Map Shipments Feed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/map/shipments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "map",
+                "shipments"
+              ]
+            },
+            "description": "Mengembalikan data geospasial armada kapal, koordinat latitude/longitude, waypoint rute maritim, status cuaca pelabuhan, dan kecepatan kapal untuk render Leaflet.js."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. External APIs (Weather & Geocoding)",
+      "item": [
+        {
+          "name": "Port Weather via Open-Meteo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/external/weather?latitude=3.7833&longitude=98.6833",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "3.7833"
+                },
+                {
+                  "key": "longitude",
+                  "value": "98.6833"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
