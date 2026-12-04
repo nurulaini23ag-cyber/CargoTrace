@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\MapController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\OrderController;
 use App\Http\Controllers\Web\PaymentController;
+use App\Http\Controllers\Web\ProductController;
 use App\Http\Controllers\Web\ShipmentController;
 use App\Http\Controllers\Web\SystemSettingController;
 use App\Http\Controllers\Web\TrackingController;
@@ -93,6 +94,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
         Route::get('/locations/geocode-lookup', [LocationController::class, 'geocodeLookup'])->name('locations.geocode');
         Route::get('/locations/reverse-geocode', [LocationController::class, 'reverseGeocode'])->name('locations.reverseGeocode');
+
+        // Commodity Products Management (Admin & Operator CRUD)
+        Route::resource('products', ProductController::class)->except(['show']);
     });
 
     // Administrator Only Routes
