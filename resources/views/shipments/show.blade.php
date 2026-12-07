@@ -908,19 +908,31 @@
         destMarker.bindPopup(`<strong>PELABUHAN TUJUAN (DESTINATION):</strong><br>{{ $shipment->destination->name }}, {{ $shipment->destination->country }}<br>ETA: {{ $shipment->expected_arrival->format('Y-m-d H:i') }}`);
 
         // 3. Historical Waypoint Checkpoints
-        @foreach($shipment->trackingEvents as $ev)
-            @if($ev->latitude && $ev->longitude)
-                const wpMarker = L.circleMarker([{{ $ev->latitude }}, {{ $ev->longitude }}], {
-                    radius: 6,
-                    fillColor: '{{ $ev->is_exception_event ? "#dc2626" : "#0284c7" }}',
-                    color: '#ffffff',
-                    weight: 2,
-                    opacity: 1,
-                    fillOpacity: 0.9
-                }).addTo(map);
-                wpMarker.bindPopup(`<strong>CHECKPOINT:</strong> {{ $ev->location_name }}<br><small class="text-slate-500">{{ $ev->event_time->format('Y-m-d H:i') }}</small><br>{{ $ev->description }}`);
-            @endif
-        @endforeach
+        const waypointEvents = [
+            @foreach($shipment->trackingEvents as $ev)
+                @if($ev->latitude && $ev->longitude)
+                {
+                    lat: {{ $ev->latitude }},
+                    lng: {{ $ev->longitude }},
+                    isException: {{ $ev->is_exception_event ? 'true' : 'false' }},
+                    locationName: @json($ev->location_name),
+                    eventTime: @json($ev->event_time->format('Y-m-d H:i')),
+                    description: @json($ev->description),
+                },
+                @endif
+            @endforeach
+        ];
+        waypointEvents.forEach(function (ev) {
+            const wpMarker = L.circleMarker([ev.lat, ev.lng], {
+                radius: 6,
+                fillColor: ev.isException ? '#dc2626' : '#0284c7',
+                color: '#ffffff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(map);
+            wpMarker.bindPopup(`<strong>CHECKPOINT:</strong> ${ev.locationName}<br><small class="text-slate-500">${ev.eventTime}</small><br>${ev.description}`);
+        });
 
         // 4. Fixed Real-Time Anchor Beacon for Current Cargo Location ("Di mana barang sudah sampai")
         const currentBeaconHtml = `
