@@ -138,7 +138,10 @@
                                         ✏️ Edit
                                     </a>
                                     <form action="{{ route('products.destroy', $product->id) }}" method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus produk {{ $product->name }}?');"
+                                          data-confirm="Apakah Anda yakin ingin menghapus produk komoditas '{{ $product->name }}'?"
+                                          data-confirm-title="Hapus Produk Komoditas"
+                                          data-confirm-tone="danger"
+                                          data-confirm-ok="Ya, Hapus Produk"
                                           class="inline">
                                         @csrf
                                         @method('DELETE')

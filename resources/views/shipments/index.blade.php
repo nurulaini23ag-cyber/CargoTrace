@@ -249,7 +249,11 @@
                             @endif
 
                             @if(Auth::user()->isAdmin())
-                                <form action="{{ route('shipments.destroy', $shipment->id) }}" method="POST" class="inline" onsubmit="return confirm('Soft delete shipment #{{ $shipment->shipment_number }}?')">
+                                <form action="{{ route('shipments.destroy', $shipment->id) }}" method="POST" class="inline"
+                                      data-confirm="Apakah Anda yakin ingin menghapus data pengiriman #{{ $shipment->shipment_number }}?"
+                                      data-confirm-title="Hapus Data Pengiriman"
+                                      data-confirm-tone="danger"
+                                      data-confirm-ok="Ya, Hapus">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="px-2 py-1 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition">

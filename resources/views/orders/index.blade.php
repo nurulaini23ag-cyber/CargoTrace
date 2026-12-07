@@ -127,7 +127,10 @@
                                         {{-- Admin Actions: Verify payment, DO NOT pay --}}
                                         @if($payment && !$payment->isSuccess())
                                             <form action="{{ route('orders.confirm_payment', $t->id) }}" method="POST"
-                                                  onsubmit="return confirm('Konfirmasi bahwa pembayaran pesanan {{ $t->transaction_id }} dari customer {{ $buyerCompany }} telah diterima dan valid?');"
+                                                  data-confirm="Konfirmasi bahwa pembayaran pesanan {{ $t->transaction_id }} dari customer {{ $buyerCompany }} telah diterima dan valid?"
+                                                  data-confirm-title="Verifikasi Pembayaran Customer"
+                                                  data-confirm-tone="success"
+                                                  data-confirm-ok="Ya, Konfirmasi Lunas"
                                                   class="inline">
                                                 @csrf
                                                 <button type="submit"

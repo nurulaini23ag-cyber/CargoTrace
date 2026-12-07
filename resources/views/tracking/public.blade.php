@@ -233,7 +233,7 @@
                                 </div>
                                 <div class="text-[11px] text-slate-500 font-mono flex items-center gap-1.5 mt-0.5">
                                     <span>{{ $shipment->shipment_number }}</span>
-                                    <button type="button" onclick="navigator.clipboard.writeText('{{ $shipment->shipment_number }}'); alert('Nomor pengiriman disalin!');" class="text-slate-400 hover:text-slate-700" title="Salin Nomor Pengiriman">
+                                    <button type="button" onclick="navigator.clipboard.writeText('{{ $shipment->shipment_number }}'); window.showAppToast('Nomor pengiriman {{ $shipment->shipment_number }} berhasil disalin!', 'success');" class="text-slate-400 hover:text-slate-700" title="Salin Nomor Pengiriman">
                                         📋
                                     </button>
                                 </div>

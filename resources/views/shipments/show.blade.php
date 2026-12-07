@@ -50,7 +50,11 @@
                     @endphp
 
                     @foreach($nextOptions as $opt)
-                    <form action="{{ route('shipments.transition', $shipment->id) }}" method="POST" class="inline" onsubmit="return confirm('Transition status to {{ $opt }}?')">
+                    <form action="{{ route('shipments.transition', $shipment->id) }}" method="POST" class="inline"
+                          data-confirm="Apakah Anda yakin ingin mengubah status pengiriman #{{ $shipment->shipment_number }} menjadi {{ $opt }}?"
+                          data-confirm-title="Konfirmasi Perubahan Status"
+                          data-confirm-tone="{{ $opt === 'CANCELLED' ? 'danger' : ($opt === 'DELIVERED' ? 'success' : 'primary') }}"
+                          data-confirm-ok="Ya, Ubah ke {{ $opt }}">
                         @csrf
                         <input type="hidden" name="target_status" value="{{ $opt }}">
                         <button type="submit" class="px-3 py-1.5 text-xs font-semibold rounded-lg shadow-sm transition

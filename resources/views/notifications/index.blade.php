@@ -690,7 +690,7 @@
                     }, 800);
                 }
             } else {
-                alert('Gagal mengambil data real-time terbaru. Silakan coba kembali.');
+                window.showAppToast('Gagal mengambil data real-time terbaru. Silakan coba kembali.', 'error');
             }
         } catch (err) {
             console.error('Error fetching real-time feeds:', err);

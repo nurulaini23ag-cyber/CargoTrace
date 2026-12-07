@@ -231,6 +231,127 @@
         </div>
     </footer>
 
+    <!-- Reusable In-App Confirmation Modal -->
+    <div id="app-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="app-confirm-title">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden transform transition-all">
+            <div class="p-6 space-y-4">
+                <div class="flex items-start gap-3.5">
+                    <div id="app-confirm-icon" class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg shrink-0 font-bold">
+                        ℹ️
+                    </div>
+                    <div class="space-y-1">
+                        <h3 id="app-confirm-title" class="text-base font-black text-slate-900">Konfirmasi Tindakan</h3>
+                        <p id="app-confirm-message" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                <button type="button" id="app-confirm-cancel" class="px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                    Batal
+                </button>
+                <button type="button" id="app-confirm-ok" class="px-4 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable In-App Toast Notification Container -->
+    <div id="app-toast-container" class="fixed top-20 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('app-confirm-modal');
+            const titleEl = document.getElementById('app-confirm-title');
+            const msgEl = document.getElementById('app-confirm-message');
+            const iconEl = document.getElementById('app-confirm-icon');
+            const cancelBtn = document.getElementById('app-confirm-cancel');
+            const okBtn = document.getElementById('app-confirm-ok');
+            let pendingForm = null;
+
+            const toneStyles = {
+                primary: {
+                    icon: '🚢',
+                    iconClass: 'w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg shrink-0 font-bold',
+                    okClass: 'px-4 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition',
+                    okText: 'Ya, Lanjutkan'
+                },
+                success: {
+                    icon: '✅',
+                    iconClass: 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0 font-bold',
+                    okClass: 'px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition',
+                    okText: 'Ya, Konfirmasi'
+                },
+                danger: {
+                    icon: '⚠️',
+                    iconClass: 'w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0 font-bold',
+                    okClass: 'px-4 py-2 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition',
+                    okText: 'Ya, Hapus / Batalkan'
+                }
+            };
+
+            function closeConfirmModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                pendingForm = null;
+            }
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                const msg = form.getAttribute('data-confirm');
+                if (!msg || form.dataset.confirmed === 'true') {
+                    return;
+                }
+                e.preventDefault();
+                pendingForm = form;
+
+                const tone = toneStyles[form.getAttribute('data-confirm-tone')] || toneStyles.primary;
+                titleEl.textContent = form.getAttribute('data-confirm-title') || 'Konfirmasi Tindakan';
+                msgEl.textContent = msg;
+                iconEl.textContent = tone.icon;
+                iconEl.className = tone.iconClass;
+                okBtn.className = tone.okClass;
+                okBtn.textContent = form.getAttribute('data-confirm-ok') || tone.okText;
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            okBtn.addEventListener('click', function () {
+                if (pendingForm) {
+                    const formToSubmit = pendingForm;
+                    formToSubmit.dataset.confirmed = 'true';
+                    closeConfirmModal();
+                    formToSubmit.submit();
+                }
+            });
+
+            cancelBtn.addEventListener('click', closeConfirmModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeConfirmModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeConfirmModal();
+            });
+
+            window.showAppToast = function (message, type = 'info') {
+                const container = document.getElementById('app-toast-container');
+                if (!container) return;
+                const colors = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                    info: 'bg-slate-900 text-white'
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+                toast.innerHTML = `<span>${message}</span><button type="button" class="opacity-80 hover:opacity-100 text-sm">&times;</button>`;
+                toast.querySelector('button').onclick = () => toast.remove();
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 4000);
+            };
+        })();
+    </script>
+
     @yield('scripts')
 </body>
 </html>
