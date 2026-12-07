@@ -9,7 +9,7 @@
     <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">
-                COMMODITY INVENTORY CRUD
+                COMMODITY INVENTORY
             </span>
             <h1 class="text-2xl md:text-3xl font-black text-white mt-1">
                 Manajemen Produk & Komoditas Ekspor

@@ -88,7 +88,7 @@
                 <label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Role Permission *</label>
                 <select name="role" required class="w-full text-xs rounded border border-slate-300 px-3 py-2">
                     <option value="customer">Customer (View own shipments, timeline, map)</option>
-                    <option value="operator">Logistics Operator (CRUD shipments, tracking, exceptions)</option>
+                    <option value="operator">Logistics Operator (Kelola shipments, tracking, exceptions)</option>
                     <option value="admin">Administrator (Full system, users, carriers, settings, audit)</option>
                 </select>
             </div>
