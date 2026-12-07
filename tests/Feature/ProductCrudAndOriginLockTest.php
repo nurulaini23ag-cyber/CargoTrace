@@ -130,11 +130,15 @@ class ProductCrudAndOriginLockTest extends TestCase
             'product_status' => 'Available',
         ]);
 
-        // Order create page shows Indonesia port, NOT Ghana port
+        // Order create page locks originLocations ONLY to Indonesia, while destinationLocations shows all ports
         $res = $this->actingAs($customer)->get(route('orders.create', ['product_id' => $indoCoffee->id]));
         $res->assertStatus(200);
-        $res->assertSee('Belawan Port, Medan');
-        $res->assertDontSee('Tema Port, Ghana');
+        $res->assertViewHas('originLocations', function ($origins) use ($idPort, $ghPort) {
+            return $origins->contains('id', $idPort->id) && !$origins->contains('id', $ghPort->id);
+        });
+        $res->assertViewHas('destinationLocations', function ($dests) use ($idPort, $ghPort, $nlPort) {
+            return $dests->contains('id', $nlPort->id) && $dests->contains('id', $ghPort->id) && $dests->contains('id', $idPort->id);
+        });
 
         // Submitting order with Ghana port for Indonesian coffee must fail validation
         $resInvalid = $this->actingAs($customer)->post(route('orders.store'), [

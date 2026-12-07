@@ -46,21 +46,8 @@ class OrderController extends Controller
         // Origin ports: STRICTLY locked to the product's origin country only
         $originLocations = $this->getOriginLocationsForProduct($product);
 
-        // Destination ports (international import terminals)
-        $destinationLocations = Location::whereIn('id', [8, 9, 10, 11, 12])->get();
-        if ($destinationLocations->isEmpty()) {
-            $destCodes = Country::where('is_destination', true)->pluck('code')->all();
-            $originIds = $originLocations->pluck('id')->all();
-            if (!empty($destCodes)) {
-                $destinationLocations = Location::whereIn('country_code', $destCodes)->whereNotIn('id', $originIds)->take(10)->get();
-            }
-            if ($destinationLocations->isEmpty()) {
-                $destinationLocations = Location::whereNotIn('id', $originIds)->take(10)->get();
-            }
-            if ($destinationLocations->isEmpty()) {
-                $destinationLocations = Location::take(10)->get();
-            }
-        }
+        // Destination ports: ALL ports in the database (Indonesia, Europe, US, Asia, etc.)
+        $destinationLocations = Location::orderBy('country')->orderBy('name')->get();
 
         $carriers = Carrier::where('is_active', true)->get();
         if ($carriers->isEmpty()) {
@@ -86,7 +73,7 @@ class OrderController extends Controller
             'product_id' => 'required|exists:products,id',
             'quantity_mt' => 'required|numeric|min:1|max:1000',
             'origin_id' => 'required|exists:locations,id',
-            'destination_id' => 'required|exists:locations,id',
+            'destination_id' => 'required|exists:locations,id|different:origin_id',
             'carrier_id' => 'required|exists:carriers,id',
             'consignee_company' => 'required|string|max:255',
             'consignee_address' => 'required|string|max:500',
