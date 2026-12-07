@@ -1275,10 +1275,10 @@
             if (!s || s.status_type === 'DELIVERED' || s.status_type === 'STAGED' || s.status_type === 'DELAYED') return;
 
             simTickCounter++;
-            // Realistic 1-hour pace at 1x Real (~9s per waypoint step), 5x = ~1.8s, 20x = ~0.45s
-            if (aisSimSpeed === 1 && simTickCounter % 60 !== 0) return;
-            if (aisSimSpeed === 5 && simTickCounter % 12 !== 0) return;
-            if (aisSimSpeed === 20 && simTickCounter % 3 !== 0) return;
+            // ~10 menit perjalanan penuh pada 1x Real (~2.4 detik per langkah), 5x = ~2 menit, 20x = ~30 detik
+            if (aisSimSpeed === 1 && simTickCounter % 16 !== 0) return;
+            if (aisSimSpeed === 5 && simTickCounter % 3 !== 0) return;
+            if (aisSimSpeed === 20 && simTickCounter % 1 !== 0) return;
 
             const stepInc = 1;
             if (simCurrentIndex + stepInc >= simRoutePoints.length) return;

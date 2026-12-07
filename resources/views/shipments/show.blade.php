@@ -1144,7 +1144,7 @@
             if (playTextEl) playTextEl.innerText = 'Parked';
         }
 
-        const REAL_VOYAGE_DURATION_MS = 3600 * 1000; // 1 jam (60 menit) untuk 1x Real
+        const REAL_VOYAGE_DURATION_MS = 600 * 1000; // 10 menit (600 detik) untuk 1x Real
         let elapsedVoyageMs = currentAnchorFraction * REAL_VOYAGE_DURATION_MS;
         let lastFrameTime = Date.now();
 
