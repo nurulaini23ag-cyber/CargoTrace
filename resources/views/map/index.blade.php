@@ -1201,15 +1201,17 @@
         aisSimInterval = setInterval(() => {
             if (aisSimSpeed === 0 || !currentFocusShipmentId || simRoutePoints.length < 2) return;
             const s = fleetShipments.find(item => item.id === currentFocusShipmentId);
-            if (!s || s.status_type === 'DELIVERED') return;
+            if (!s || s.status_type === 'DELIVERED' || s.status_type === 'STAGED') return;
 
             simTickCounter++;
-            // 1x = step every 10 ticks (~1.5s), 5x = step every 2 ticks, 20x = step +2 every tick
-            if (aisSimSpeed === 1 && simTickCounter % 10 !== 0) return;
-            if (aisSimSpeed === 5 && simTickCounter % 2 !== 0) return;
+            // Realistic 1-hour pace at 1x Real (~9s per waypoint step), 5x = ~1.8s, 20x = ~0.45s
+            if (aisSimSpeed === 1 && simTickCounter % 60 !== 0) return;
+            if (aisSimSpeed === 5 && simTickCounter % 12 !== 0) return;
+            if (aisSimSpeed === 20 && simTickCounter % 3 !== 0) return;
 
-            const stepInc = aisSimSpeed === 20 ? 2 : 1;
-            simCurrentIndex = (simCurrentIndex + stepInc) % simRoutePoints.length;
+            const stepInc = 1;
+            if (simCurrentIndex + stepInc >= simRoutePoints.length) return;
+            simCurrentIndex = simCurrentIndex + stepInc;
 
             const pt = simRoutePoints[simCurrentIndex];
             const vMarker = vesselMarkers[s.id];

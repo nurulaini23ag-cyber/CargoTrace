@@ -1126,49 +1126,69 @@
             if (playTextEl) playTextEl.innerText = 'Parked';
         }
 
+        const REAL_VOYAGE_DURATION_MS = 3600 * 1000; // 1 jam (60 menit) untuk 1x Real
+        let elapsedVoyageMs = (Math.min(95, Math.max(0, Number(currentProgress) || 0)) / 100) * REAL_VOYAGE_DURATION_MS;
+        let lastFrameTime = Date.now();
+
+        function renderVoyageAtProgress(fraction) {
+            if (densePoints.length === 0) return;
+            const clamped = Math.max(0, Math.min(1, fraction));
+            const exactIdx = clamped * (densePoints.length - 1);
+            const idx0 = Math.floor(exactIdx);
+            const idx1 = Math.min(densePoints.length - 1, idx0 + 1);
+            const localT = exactIdx - idx0;
+
+            const p0 = densePoints[idx0];
+            const p1 = densePoints[idx1];
+            const lat = p0.lat + (p1.lat - p0.lat) * localT;
+            const lng = p0.lng + (p1.lng - p0.lng) * localT;
+            const bearing = p0.bearing;
+
+            movingVesselMarker.setLatLng([lat, lng]);
+
+            const shipIconElem = document.getElementById('sailing-ship-icon');
+            if (shipIconElem) {
+                shipIconElem.style.transform = `rotate(${Math.round(bearing)}deg)`;
+            }
+
+            const trailCoords = densePoints.slice(0, idx0 + 1).map(p => [p.lat, p.lng]);
+            trailCoords.push([lat, lng]);
+            traveledPolyline.setLatLngs(trailCoords);
+
+            if (telemetryBearing) {
+                telemetryBearing.innerText = `${bearing.toFixed(1)}°`;
+            }
+            const progressPct = clamped * 100;
+            if (telemetryProgress) {
+                telemetryProgress.innerText = `${progressPct.toFixed(1)}%`;
+            }
+            if (shipBadgeText) {
+                const roundedPct = Math.round(progressPct);
+                shipBadgeText.innerText = roundedPct >= 99 ? 'Arrived' : (roundedPct <= 1 ? 'Departing Origin' : `Underway (${roundedPct}%)`);
+            }
+        }
+
         function animateSailingFrame() {
+            const now = Date.now();
+            const dt = Math.min(1000, now - lastFrameTime);
+            lastFrameTime = now;
+
             if (!isInTransit || !isSailingPlaying || densePoints.length === 0) return;
 
-            const stepInc = sailingSpeed >= 20 ? 3 : (sailingSpeed >= 5 ? 1 : 1);
-            if (sailingSpeed === 1 && Math.random() > 0.35) return; // gentle 1x pace
-
-            curStepIndex += stepInc;
-            if (curStepIndex >= densePoints.length) {
-                curStepIndex = 0; // Smooth loop from origin
+            elapsedVoyageMs += dt * sailingSpeed;
+            if (elapsedVoyageMs >= REAL_VOYAGE_DURATION_MS) {
+                elapsedVoyageMs = REAL_VOYAGE_DURATION_MS; // Stop cleanly at destination
+                renderVoyageAtProgress(1);
+                return;
             }
 
-            const cur = densePoints[curStepIndex];
-            if (cur) {
-                movingVesselMarker.setLatLng([cur.lat, cur.lng]);
-
-                // Rotate ship icon smoothly to heading angle
-                const shipIconElem = document.getElementById('sailing-ship-icon');
-                if (shipIconElem) {
-                    shipIconElem.style.transform = `rotate(${Math.round(cur.bearing)}deg)`;
-                }
-
-                // Update dynamic trail
-                const trailCoords = densePoints.slice(0, curStepIndex + 1).map(p => [p.lat, p.lng]);
-                traveledPolyline.setLatLngs(trailCoords);
-
-                // Update AIS telemetry overlay
-                if (telemetryBearing) {
-                    telemetryBearing.innerText = `${cur.bearing.toFixed(1)}°`;
-                }
-                const progressPct = densePoints.length > 1 ? ((curStepIndex / (densePoints.length - 1)) * 100) : 0;
-                if (telemetryProgress) {
-                    telemetryProgress.innerText = `${progressPct.toFixed(1)}%`;
-                }
-                if (shipBadgeText) {
-                    const roundedPct = Math.round(progressPct);
-                    shipBadgeText.innerText = roundedPct >= 98 ? 'Arrived' : (roundedPct <= 2 ? 'Departing Origin' : `Underway (${roundedPct}%)`);
-                }
-            }
+            renderVoyageAtProgress(elapsedVoyageMs / REAL_VOYAGE_DURATION_MS);
         }
 
         if (isInTransit) {
             isSailingPlaying = true;
-            animationInterval = setInterval(animateSailingFrame, 50);
+            renderVoyageAtProgress(elapsedVoyageMs / REAL_VOYAGE_DURATION_MS);
+            animationInterval = setInterval(animateSailingFrame, 100);
         } else {
             isSailingPlaying = false;
             applyStaticPositionByStatus();
