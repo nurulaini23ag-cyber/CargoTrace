@@ -282,7 +282,7 @@ class Shipment extends Model
         }
 
         // 2. If newly created or booked, cargo is at origin port waiting for departure
-        if (in_array($this->current_status, [self::STATUS_CREATED, self::STATUS_BOOKED, self::WORKFLOW_ORDER_CONFIRMED, self::WORKFLOW_PROCESSING, self::WORKFLOW_READY_FOR_SHIPMENT], true)) {
+        if (in_array($this->current_status, [self::STATUS_CREATED, self::STATUS_BOOKED, self::WORKFLOW_ORDER_CONFIRMED, self::WORKFLOW_PROCESSING], true)) {
             return [
                 'latitude' => (float) ($this->origin?->latitude ?? 0),
                 'longitude' => (float) ($this->origin?->longitude ?? 0),
@@ -295,11 +295,33 @@ class Shipment extends Model
                 'sector_label' => 'Origin Port',
                 'signal_status' => 'STAGED',
                 'is_signal_offline' => false,
-                'signal_label' => '📦 Origin Port Berth (Loading Process)',
-                'signal_note' => 'Containers staged at origin terminal wharf ready for vessel loading and departure.',
+                'signal_label' => '📦 Origin Port Berth (Booked / Awaiting Gate-In)',
+                'signal_note' => 'Booking confirmed at origin port. Cargo is still at origin awaiting CFS gate-in and vessel embarkation.',
                 'last_updated' => $this->expected_departure?->format('Y-m-d H:i') ?? $this->updated_at->format('Y-m-d H:i'),
-                'progress_percent' => 10,
-                'event_description' => 'Cargo staged at origin CFS warehouse awaiting vessel embarkation.',
+                'progress_percent' => 0,
+                'event_description' => 'Cargo staged at origin port awaiting CFS gate-in and loading.',
+            ];
+        }
+
+        // 2b. If picked up (CFS Gate-In), cargo is at origin port terminal ready to load onto vessel
+        if (in_array($this->current_status, [self::STATUS_PICKED_UP, self::WORKFLOW_READY_FOR_SHIPMENT], true)) {
+            return [
+                'latitude' => (float) ($this->origin?->latitude ?? 0),
+                'longitude' => (float) ($this->origin?->longitude ?? 0),
+                'location_name' => $this->origin?->name ?? 'Origin Port',
+                'stage' => $this->current_status,
+                'navigation_status' => 'PICKED UP (CFS GATE-IN)',
+                'is_arrived' => false,
+                'is_in_transit' => false,
+                'is_west_sector' => $isWestSector,
+                'sector_label' => 'Origin Terminal (CFS Gate-In)',
+                'signal_status' => 'GATE_IN',
+                'is_signal_offline' => false,
+                'signal_label' => '🏗️ CFS Gate-In at Origin Terminal (Siap Muat)',
+                'signal_note' => 'Containers have been picked up and gated in at the origin port terminal, ready for vessel departure.',
+                'last_updated' => $this->updated_at->format('Y-m-d H:i'),
+                'progress_percent' => 15,
+                'event_description' => 'Cargo picked up and gated into origin port CFS terminal ready to sail.',
             ];
         }
 

@@ -234,15 +234,15 @@
                         <div class="flex flex-wrap items-center gap-4 md:gap-6 text-[11px]">
                             <div>
                                 <div class="text-[9px] text-slate-400 font-semibold uppercase">Steaming Speed</div>
-                                <div class="font-black text-amber-400 font-mono" id="telemetry-speed">14.8 kts</div>
+                                <div class="font-black text-amber-400 font-mono" id="telemetry-speed">{{ $currentPos['is_in_transit'] ? '14.8 kts' : '0.0 kts' }}</div>
                             </div>
                             <div>
                                 <div class="text-[9px] text-slate-400 font-semibold uppercase">Course Bearing</div>
-                                <div class="font-black text-sky-400 font-mono" id="telemetry-bearing">112.3°</div>
+                                <div class="font-black text-sky-400 font-mono" id="telemetry-bearing">{{ $currentPos['is_in_transit'] ? '112.3°' : '0.0°' }}</div>
                             </div>
                             <div>
                                 <div class="text-[9px] text-slate-400 font-semibold uppercase">Navigational Fairway</div>
-                                <div class="font-bold text-white" id="telemetry-leg">{{ $currentPos['is_arrived'] ? 'Berthed at Destination' : 'Underway Transit' }}</div>
+                                <div class="font-bold text-white" id="telemetry-leg">{{ $currentPos['navigation_status'] ?? ($currentPos['is_arrived'] ? 'Berthed at Destination' : 'Staged at Origin') }}</div>
                             </div>
                             <div>
                                 <div class="text-[9px] text-slate-400 font-semibold uppercase">Voyage Progress</div>
@@ -1084,13 +1084,50 @@
             </div>
         `);
 
-        // 8. Continuous Animation Loop (Smooth AIS Movement)
+        // 8. Status-Aware AIS Positioning & Continuous Animation (Sails ONLY when IN_TRANSIT)
+        const shipmentStatus = @json($shipment->current_status);
+        const isInTransit = ['IN_TRANSIT', 'In Transit', 'Shipped'].includes(shipmentStatus);
+        const isDelivered = ['DELIVERED', 'Delivered'].includes(shipmentStatus);
+        const isPickedUp = (shipmentStatus === 'PICKED_UP');
+
         const telemetryBearing = document.getElementById('telemetry-bearing');
         const telemetryProgress = document.getElementById('telemetry-progress');
+        const telemetrySpeed = document.getElementById('telemetry-speed');
         const shipBadgeText = document.getElementById('ship-badge-text');
+        const playTextEl = document.getElementById('play-text');
+
+        function applyStaticPositionByStatus() {
+            if (isDelivered && densePoints.length > 0) {
+                const endPt = densePoints[densePoints.length - 1];
+                movingVesselMarker.setLatLng([endPt.lat, endPt.lng]);
+                traveledPolyline.setLatLngs(densePoints.map(p => [p.lat, p.lng]));
+                if (shipBadgeText) shipBadgeText.innerText = 'Delivered (Arrived)';
+                if (telemetryProgress) telemetryProgress.innerText = '100.0%';
+                if (telemetrySpeed) telemetrySpeed.innerText = '0.0 kts';
+            } else {
+                const originPt = densePoints[0] || { lat: originLat, lng: originLon, bearing: 0 };
+                movingVesselMarker.setLatLng([originPt.lat, originPt.lng]);
+                traveledPolyline.setLatLngs([]);
+                if (telemetrySpeed) telemetrySpeed.innerText = '0.0 kts';
+                if (isPickedUp) {
+                    if (shipBadgeText) shipBadgeText.innerText = 'CFS Gate-In (Origin)';
+                    if (telemetryProgress) telemetryProgress.innerText = '15.0%';
+                } else if (shipmentStatus === 'CANCELLED') {
+                    if (shipBadgeText) shipBadgeText.innerText = 'Cancelled';
+                    if (telemetryProgress) telemetryProgress.innerText = '0.0%';
+                } else if (shipmentStatus === 'BOOKED') {
+                    if (shipBadgeText) shipBadgeText.innerText = 'Booked (At Origin)';
+                    if (telemetryProgress) telemetryProgress.innerText = '0.0%';
+                } else {
+                    if (shipBadgeText) shipBadgeText.innerText = 'Staged at Origin';
+                    if (telemetryProgress) telemetryProgress.innerText = '0.0%';
+                }
+            }
+            if (playTextEl) playTextEl.innerText = 'Parked';
+        }
 
         function animateSailingFrame() {
-            if (!isSailingPlaying || densePoints.length === 0) return;
+            if (!isInTransit || !isSailingPlaying || densePoints.length === 0) return;
 
             const stepInc = sailingSpeed >= 20 ? 3 : (sailingSpeed >= 5 ? 1 : 1);
             if (sailingSpeed === 1 && Math.random() > 0.35) return; // gentle 1x pace
@@ -1124,13 +1161,18 @@
                 }
                 if (shipBadgeText) {
                     const roundedPct = Math.round(progressPct);
-                    shipBadgeText.innerText = roundedPct >= 98 ? 'Arrived' : (roundedPct <= 2 ? 'Staged at Origin' : `Underway (${roundedPct}%)`);
+                    shipBadgeText.innerText = roundedPct >= 98 ? 'Arrived' : (roundedPct <= 2 ? 'Departing Origin' : `Underway (${roundedPct}%)`);
                 }
             }
         }
 
-        // Run animation timer (approx 20fps for smooth gliding)
-        animationInterval = setInterval(animateSailingFrame, 50);
+        if (isInTransit) {
+            isSailingPlaying = true;
+            animationInterval = setInterval(animateSailingFrame, 50);
+        } else {
+            isSailingPlaying = false;
+            applyStaticPositionByStatus();
+        }
 
         const restartBtn = document.getElementById('btn-restart');
         if (restartBtn) {
