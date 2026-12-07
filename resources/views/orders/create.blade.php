@@ -95,11 +95,18 @@
                             </label>
                             <select name="origin_id" id="origin_id" class="w-full text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 focus:ring-2 focus:ring-sky-500" required>
                                 @foreach($originLocations as $loc)
-                                    <option value="{{ $loc->id }}" {{ $loop->first ? 'selected' : '' }}>
+                                    <option value="{{ $loc->id }}" {{ old('origin_id') == $loc->id || (!old('origin_id') && $loop->first) ? 'selected' : '' }}>
                                         🟢 {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                                     </option>
                                 @endforeach
                             </select>
+                            <div class="mt-1 text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                                <span>🔒</span>
+                                <span>Khusus pelabuhan negara asal produk: {{ $product->originCountry?->name ?? 'Global' }}</span>
+                            </div>
+                            @error('origin_id')
+                                <p class="mt-1 text-[11px] font-bold text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>

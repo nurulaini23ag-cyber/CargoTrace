@@ -77,6 +77,9 @@
                         <a href="{{ route('orders.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('orders.*') || request()->routeIs('payments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <span>📋</span> Pesanan Customer
                         </a>
+                        <a href="{{ route('products.index') }}" class="px-2.5 py-1.5 rounded-md transition flex items-center gap-1 {{ request()->routeIs('products.*') ? 'bg-amber-600 text-white font-bold' : 'text-amber-200 hover:bg-slate-800 hover:text-white' }}">
+                            <span>📦</span> Produk
+                        </a>
                     @endif
 
                     <a href="{{ route('shipments.index') }}" class="px-2.5 py-1.5 rounded-md transition {{ request()->routeIs('shipments.*') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">

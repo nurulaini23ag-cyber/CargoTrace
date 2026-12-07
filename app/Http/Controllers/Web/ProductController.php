@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Country;
+use App\Models\Location;
 use App\Models\Product;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
@@ -56,8 +57,9 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('name')->get();
         $countries = Country::orderBy('name')->get();
+        $portsByCountry = $this->getPortsByCountry($countries);
 
-        return view('products.create', compact('categories', 'countries'));
+        return view('products.create', compact('categories', 'countries', 'portsByCountry'));
     }
 
     /**
@@ -89,6 +91,8 @@ class ProductController extends Controller
             'is_featured' => $request->boolean('is_featured'),
         ]);
 
+        $this->ensureOriginPortExistsForCountry((int) $validated['origin_country_id']);
+
         $this->auditService->log(
             'PRODUCT_CREATED',
             'Product',
@@ -110,8 +114,9 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('name')->get();
         $countries = Country::orderBy('name')->get();
+        $portsByCountry = $this->getPortsByCountry($countries);
 
-        return view('products.edit', compact('product', 'categories', 'countries'));
+        return view('products.edit', compact('product', 'categories', 'countries', 'portsByCountry'));
     }
 
     /**
@@ -145,6 +150,8 @@ class ProductController extends Controller
             'specifications' => $this->buildSpecifications($request),
             'is_featured' => $request->boolean('is_featured'),
         ]);
+
+        $this->ensureOriginPortExistsForCountry((int) $validated['origin_country_id']);
 
         $this->auditService->log(
             'PRODUCT_UPDATED',
@@ -218,5 +225,61 @@ class ProductController extends Controller
             'screen_size' => $request->input('screen_size') ?: '18/19',
             'certifications' => !empty($certs) ? $certs : ['Rainforest Alliance', 'Fairtrade'],
         ];
+    }
+
+    private function getPortsByCountry($countries): array
+    {
+        $locations = Location::where('type', 'PORT')->get();
+        $map = [];
+        foreach ($countries as $c) {
+            $matching = $locations->filter(function ($loc) use ($c) {
+                return strcasecmp((string) $loc->country_code, (string) $c->code) === 0
+                    || strcasecmp((string) $loc->country, (string) $c->name) === 0;
+            })->map(fn($loc) => "{$loc->name} ({$loc->city})")->values()->all();
+
+            if (empty($matching) && !empty($c->default_port)) {
+                $matching[] = $c->default_port . ' (Default Port)';
+            }
+
+            $map[(string) $c->id] = [
+                'country' => $c->name,
+                'code' => $c->code,
+                'ports' => $matching,
+            ];
+        }
+        return $map;
+    }
+
+    private function ensureOriginPortExistsForCountry(int $countryId): void
+    {
+        $country = Country::find($countryId);
+        if (!$country) {
+            return;
+        }
+
+        $exists = Location::where('country_code', $country->code)
+            ->orWhere('country', $country->name)
+            ->exists();
+
+        if (!$exists && !empty($country->default_port)) {
+            $codeTail = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $country->default_port), 0, 3) ?: 'PRT');
+            $locCode = strtoupper($country->code) . str_pad($codeTail, 3, 'X');
+            if (Location::where('code', $locCode)->exists()) {
+                $locCode = strtoupper($country->code) . strtoupper(Str::random(3));
+            }
+
+            Location::firstOrCreate(
+                ['code' => $locCode],
+                [
+                    'name' => $country->default_port,
+                    'city' => $country->default_port,
+                    'country' => $country->name,
+                    'country_code' => strtoupper($country->code),
+                    'latitude' => $country->latitude ?? 0,
+                    'longitude' => $country->longitude ?? 0,
+                    'type' => 'PORT',
+                ]
+            );
+        }
     }
 }

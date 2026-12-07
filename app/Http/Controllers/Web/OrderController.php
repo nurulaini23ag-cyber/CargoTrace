@@ -43,16 +43,23 @@ class OrderController extends Controller
             ->when($productSlug, fn($q) => $q->orWhere('slug', $productSlug))
             ->first() ?? Product::with(['category', 'originCountry'])->firstOrFail();
 
-        // Origin ports (coffee & cocoa producing hubs)
-        $originLocations = Location::whereIn('id', [1, 2, 3, 4, 5, 6, 7])->get();
-        if ($originLocations->isEmpty()) {
-            $originLocations = Location::take(5)->get();
-        }
+        // Origin ports: STRICTLY locked to the product's origin country only
+        $originLocations = $this->getOriginLocationsForProduct($product);
 
         // Destination ports (international import terminals)
         $destinationLocations = Location::whereIn('id', [8, 9, 10, 11, 12])->get();
         if ($destinationLocations->isEmpty()) {
-            $destinationLocations = Location::skip(5)->take(5)->get();
+            $destCodes = Country::where('is_destination', true)->pluck('code')->all();
+            $originIds = $originLocations->pluck('id')->all();
+            if (!empty($destCodes)) {
+                $destinationLocations = Location::whereIn('country_code', $destCodes)->whereNotIn('id', $originIds)->take(10)->get();
+            }
+            if ($destinationLocations->isEmpty()) {
+                $destinationLocations = Location::whereNotIn('id', $originIds)->take(10)->get();
+            }
+            if ($destinationLocations->isEmpty()) {
+                $destinationLocations = Location::take(10)->get();
+            }
         }
 
         $carriers = Carrier::where('is_active', true)->get();
@@ -93,6 +100,20 @@ class OrderController extends Controller
         $origin = Location::findOrFail($request->origin_id);
         $destination = Location::findOrFail($request->destination_id);
         $carrier = Carrier::findOrFail($request->carrier_id);
+
+        // Enforce: Origin port MUST belong to the product's origin country
+        $originCountry = $product->originCountry;
+        if ($originCountry) {
+            $matchesCountry = strcasecmp((string) $origin->country_code, (string) $originCountry->code) === 0
+                || strcasecmp((string) $origin->country, (string) $originCountry->name) === 0;
+            if (!$matchesCountry) {
+                return back()
+                    ->withErrors([
+                        'origin_id' => "Pelabuhan muat (origin) harus berasal dari negara asal komoditas ({$originCountry->name}), tidak diperbolehkan dari negara lain ({$origin->country}).",
+                    ])
+                    ->withInput();
+            }
+        }
 
         $quantityMt = (float) $request->quantity_mt;
         $pricePerMt = (float) $product->price;
@@ -371,5 +392,46 @@ class OrderController extends Controller
         $customerName = $transaction->importer?->company_name ?? ($transaction->user?->name ?? 'Customer');
         return redirect()->route('orders.index')
             ->with('success', "Pembayaran pesanan {$transaction->transaction_id} atas nama '{$customerName}' berhasil diverifikasi dan dikonfirmasi LUNAS.");
+    }
+
+    /**
+     * Return ONLY origin ports belonging to the product's origin country.
+     */
+    private function getOriginLocationsForProduct(Product $product)
+    {
+        $country = $product->originCountry;
+        if (!$country) {
+            return Location::where('type', 'PORT')->take(5)->get();
+        }
+
+        $locations = Location::where(function ($q) use ($country) {
+            $q->where('country_code', $country->code)
+              ->orWhere('country', $country->name);
+        })->get();
+
+        if ($locations->isEmpty()) {
+            $portName = $country->default_port ?: ('Port of ' . $country->name);
+            $codeTail = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $portName), 0, 3) ?: 'PRT');
+            $locCode = strtoupper($country->code) . str_pad($codeTail, 3, 'X');
+            if (Location::where('code', $locCode)->exists()) {
+                $locCode = strtoupper($country->code) . strtoupper(Str::random(3));
+            }
+
+            $created = Location::firstOrCreate(
+                ['code' => $locCode],
+                [
+                    'name' => $portName,
+                    'city' => $portName,
+                    'country' => $country->name,
+                    'country_code' => strtoupper($country->code),
+                    'latitude' => $country->latitude ?? 0,
+                    'longitude' => $country->longitude ?? 0,
+                    'type' => 'PORT',
+                ]
+            );
+            $locations = collect([$created]);
+        }
+
+        return $locations;
     }
 }

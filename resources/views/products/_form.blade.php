@@ -43,7 +43,7 @@
     <!-- Negara Asal -->
     <div>
         <label class="block text-xs font-bold text-slate-700 mb-1.5">Negara Asal Perkebunan <span class="text-red-500">*</span></label>
-        <select name="origin_country_id" required
+        <select name="origin_country_id" id="origin_country_id" required onchange="updateOriginPortsPreview()"
                 class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
             <option value="">-- Pilih Negara --</option>
             @foreach($countries as $country)
@@ -52,7 +52,31 @@
                 </option>
             @endforeach
         </select>
+        <div id="origin-ports-preview" class="mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900 hidden">
+            <div class="font-bold flex items-center gap-1">
+                <span>🔒</span>
+                <span>Pelabuhan Muat (Origin) Terkunci untuk Negara Ini:</span>
+            </div>
+            <div id="origin-ports-list" class="mt-1 text-sky-700 font-medium"></div>
+        </div>
     </div>
+
+    <script>
+        const portsByCountry = @json($portsByCountry ?? []);
+        function updateOriginPortsPreview() {
+            const sel = document.getElementById('origin_country_id');
+            const box = document.getElementById('origin-ports-preview');
+            const list = document.getElementById('origin-ports-list');
+            const info = portsByCountry[sel.value];
+            if (info && info.ports && info.ports.length > 0) {
+                list.textContent = info.ports.join(' • ');
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', updateOriginPortsPreview);
+    </script>
 
     <!-- Grade -->
     <div>
