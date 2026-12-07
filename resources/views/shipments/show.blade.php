@@ -1084,8 +1084,9 @@
             </div>
         `);
 
-        // 8. Status-Aware AIS Positioning & Continuous Animation (Sails ONLY when IN_TRANSIT)
+        // 8. Status-Aware AIS Positioning & Continuous Animation (Sails ONLY when IN_TRANSIT and NOT Delayed)
         const shipmentStatus = @json($shipment->current_status);
+        const isDelayedOrHeld = {{ ($shipment->is_delayed || $shipment->exceptions->where('status', 'OPEN')->isNotEmpty()) ? 'true' : 'false' }};
         const isInTransit = ['IN_TRANSIT', 'In Transit', 'Shipped'].includes(shipmentStatus);
         const isDelivered = ['DELIVERED', 'Delivered'].includes(shipmentStatus);
         const isPickedUp = (shipmentStatus === 'PICKED_UP');
@@ -1096,10 +1097,26 @@
         const shipBadgeText = document.getElementById('ship-badge-text');
         const playTextEl = document.getElementById('play-text');
 
+        // Find exact anchor point along densePoints matching [currentLat, currentLon]
+        let currentAnchorFraction = 0;
+        if (densePoints.length > 1) {
+            let minDist = Infinity;
+            let bestIdx = 0;
+            for (let i = 0; i < densePoints.length; i++) {
+                const d = Math.hypot(densePoints[i].lat - currentLat, densePoints[i].lng - currentLon);
+                if (d < minDist) {
+                    minDist = d;
+                    bestIdx = i;
+                }
+            }
+            currentAnchorFraction = bestIdx / (densePoints.length - 1);
+        }
+
         function applyStaticPositionByStatus() {
             if (isDelivered && densePoints.length > 0) {
                 const endPt = densePoints[densePoints.length - 1];
                 movingVesselMarker.setLatLng([endPt.lat, endPt.lng]);
+                currentBeaconMarker.setLatLng([endPt.lat, endPt.lng]);
                 traveledPolyline.setLatLngs(densePoints.map(p => [p.lat, p.lng]));
                 if (shipBadgeText) shipBadgeText.innerText = 'Delivered (Arrived)';
                 if (telemetryProgress) telemetryProgress.innerText = '100.0%';
@@ -1107,6 +1124,7 @@
             } else {
                 const originPt = densePoints[0] || { lat: originLat, lng: originLon, bearing: 0 };
                 movingVesselMarker.setLatLng([originPt.lat, originPt.lng]);
+                currentBeaconMarker.setLatLng([originPt.lat, originPt.lng]);
                 traveledPolyline.setLatLngs([]);
                 if (telemetrySpeed) telemetrySpeed.innerText = '0.0 kts';
                 if (isPickedUp) {
@@ -1127,7 +1145,7 @@
         }
 
         const REAL_VOYAGE_DURATION_MS = 3600 * 1000; // 1 jam (60 menit) untuk 1x Real
-        let elapsedVoyageMs = (Math.min(95, Math.max(0, Number(currentProgress) || 0)) / 100) * REAL_VOYAGE_DURATION_MS;
+        let elapsedVoyageMs = currentAnchorFraction * REAL_VOYAGE_DURATION_MS;
         let lastFrameTime = Date.now();
 
         function renderVoyageAtProgress(fraction) {
@@ -1144,7 +1162,9 @@
             const lng = p0.lng + (p1.lng - p0.lng) * localT;
             const bearing = p0.bearing;
 
+            // Unite ship and Live Vessel Position beacon at exact same coordinates
             movingVesselMarker.setLatLng([lat, lng]);
+            currentBeaconMarker.setLatLng([lat, lng]);
 
             const shipIconElem = document.getElementById('sailing-ship-icon');
             if (shipIconElem) {
@@ -1164,7 +1184,11 @@
             }
             if (shipBadgeText) {
                 const roundedPct = Math.round(progressPct);
-                shipBadgeText.innerText = roundedPct >= 99 ? 'Arrived' : (roundedPct <= 1 ? 'Departing Origin' : `Underway (${roundedPct}%)`);
+                if (isDelayedOrHeld) {
+                    shipBadgeText.innerText = `Delayed / Held (${roundedPct}%)`;
+                } else {
+                    shipBadgeText.innerText = roundedPct >= 99 ? 'Arrived' : (roundedPct <= 1 ? 'Departing Origin' : `Underway (${roundedPct}%)`);
+                }
             }
         }
 
@@ -1173,7 +1197,7 @@
             const dt = Math.min(1000, now - lastFrameTime);
             lastFrameTime = now;
 
-            if (!isInTransit || !isSailingPlaying || densePoints.length === 0) return;
+            if (!isInTransit || isDelayedOrHeld || !isSailingPlaying || densePoints.length === 0) return;
 
             elapsedVoyageMs += dt * sailingSpeed;
             if (elapsedVoyageMs >= REAL_VOYAGE_DURATION_MS) {
@@ -1185,9 +1209,14 @@
             renderVoyageAtProgress(elapsedVoyageMs / REAL_VOYAGE_DURATION_MS);
         }
 
-        if (isInTransit) {
+        if (isInTransit && isDelayedOrHeld) {
+            isSailingPlaying = false;
+            renderVoyageAtProgress(currentAnchorFraction);
+            if (telemetrySpeed) telemetrySpeed.innerText = '0.0 kts (Delayed)';
+            if (playTextEl) playTextEl.innerText = 'Held / Delayed';
+        } else if (isInTransit) {
             isSailingPlaying = true;
-            renderVoyageAtProgress(elapsedVoyageMs / REAL_VOYAGE_DURATION_MS);
+            renderVoyageAtProgress(currentAnchorFraction);
             animationInterval = setInterval(animateSailingFrame, 100);
         } else {
             isSailingPlaying = false;

@@ -747,20 +747,18 @@
                         if (!fleetMap.hasLayer(destMarker)) destMarker.addTo(fleetMap);
                     }
                     if (vMarker) {
+                        if (!fleetMap.hasLayer(vMarker)) vMarker.addTo(fleetMap);
                         vMarker.setZIndexOffset(2500);
                         vMarker.setOpacity(1.0);
                     }
                 } else {
                     if (routeDisplayMode === 'FOCUS') {
-                        // In FOCUS mode: hide non-selected lines and non-selected origin/destination pins
+                        // In FOCUS mode: hide non-selected lines, pins, and non-selected ships so the map is 100% clean
                         if (travPoly && fleetMap.hasLayer(travPoly)) fleetMap.removeLayer(travPoly);
                         if (remPoly && fleetMap.hasLayer(remPoly)) fleetMap.removeLayer(remPoly);
                         if (origMarker && fleetMap.hasLayer(origMarker)) fleetMap.removeLayer(origMarker);
                         if (destMarker && fleetMap.hasLayer(destMarker)) fleetMap.removeLayer(destMarker);
-                        if (vMarker) {
-                            vMarker.setZIndexOffset(100);
-                            vMarker.setOpacity(0.35); // Dim non-selected ships so focused route dominates
-                        }
+                        if (vMarker && fleetMap.hasLayer(vMarker)) fleetMap.removeLayer(vMarker);
                     } else {
                         // In ALL mode: keep other vessels visible as subtle background routes
                         if (travPoly) {
@@ -789,29 +787,41 @@
                     }
                 }
             } else {
-                // Overview mode (no single focus): show all real maritime routes
-                if (travPoly) {
-                    travPoly.setStyle({
-                        opacity: 0.8,
-                        weight: 3.5,
-                        color: s.status_color
-                    });
-                    if (!fleetMap.hasLayer(travPoly)) travPoly.addTo(fleetMap);
-                }
-                if (remPoly) {
-                    remPoly.setStyle({
-                        opacity: 0.6,
-                        weight: 2.8,
-                        color: s.status_color,
-                        dashArray: s.status_type === 'DELIVERED' ? null : '6, 8'
-                    });
-                    if (!fleetMap.hasLayer(remPoly)) remPoly.addTo(fleetMap);
-                }
-                if (origMarker && !fleetMap.hasLayer(origMarker)) origMarker.addTo(fleetMap);
-                if (destMarker && !fleetMap.hasLayer(destMarker)) destMarker.addTo(fleetMap);
-                if (vMarker) {
-                    vMarker.setZIndexOffset(300);
-                    vMarker.setOpacity(1.0);
+                // Overview mode (no single focus): keep map clean in FOCUS mode by hiding route lines & origin/dest pins until a ship is clicked
+                if (routeDisplayMode === 'FOCUS') {
+                    if (travPoly && fleetMap.hasLayer(travPoly)) fleetMap.removeLayer(travPoly);
+                    if (remPoly && fleetMap.hasLayer(remPoly)) fleetMap.removeLayer(remPoly);
+                    if (origMarker && fleetMap.hasLayer(origMarker)) fleetMap.removeLayer(origMarker);
+                    if (destMarker && fleetMap.hasLayer(destMarker)) fleetMap.removeLayer(destMarker);
+                    if (vMarker) {
+                        if (!fleetMap.hasLayer(vMarker)) vMarker.addTo(fleetMap);
+                        vMarker.setZIndexOffset(300);
+                        vMarker.setOpacity(1.0);
+                    }
+                } else {
+                    if (travPoly) {
+                        travPoly.setStyle({
+                            opacity: 0.75,
+                            weight: 3,
+                            color: s.status_color
+                        });
+                        if (!fleetMap.hasLayer(travPoly)) travPoly.addTo(fleetMap);
+                    }
+                    if (remPoly) {
+                        remPoly.setStyle({
+                            opacity: 0.55,
+                            weight: 2.5,
+                            color: s.status_color,
+                            dashArray: s.status_type === 'DELIVERED' ? null : '6, 8'
+                        });
+                        if (!fleetMap.hasLayer(remPoly)) remPoly.addTo(fleetMap);
+                    }
+                    if (origMarker && !fleetMap.hasLayer(origMarker)) origMarker.addTo(fleetMap);
+                    if (destMarker && !fleetMap.hasLayer(destMarker)) destMarker.addTo(fleetMap);
+                    if (vMarker) {
+                        vMarker.setZIndexOffset(300);
+                        vMarker.setOpacity(1.0);
+                    }
                 }
             }
         });
