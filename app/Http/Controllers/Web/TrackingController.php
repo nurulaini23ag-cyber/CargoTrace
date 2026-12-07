@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTrackingEventRequest;
 use App\Models\Shipment;
 use App\Services\ExternalApiService;
+use App\Services\MaritimeSeaRouteService;
 use App\Services\TrackingService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +50,7 @@ class TrackingController extends Controller
         $shipment = null;
         $currentPos = null;
         $weather = null;
+        $seaRoute = [];
 
         if (!empty($trackingNumber)) {
             $shipment = Shipment::with([
@@ -64,11 +66,13 @@ class TrackingController extends Controller
 
             if ($shipment) {
                 $currentPos = $shipment->getCurrentPosition();
+                $mapRouteData = MaritimeSeaRouteService::getShipmentTransitRoute($shipment);
+                $seaRoute = $mapRouteData['sea_route'] ?? [];
                 $weather = $this->externalApiService->getWeather($currentPos['latitude'], $currentPos['longitude']);
             }
         }
 
-        return view('tracking.public', compact('shipment', 'trackingNumber', 'currentPos', 'weather'));
+        return view('tracking.public', compact('shipment', 'trackingNumber', 'currentPos', 'weather', 'seaRoute'));
     }
 
     /**
@@ -89,13 +93,16 @@ class TrackingController extends Controller
 
         $currentPos = null;
         $weather = null;
+        $seaRoute = [];
         $trackingNumber = $number;
 
         if ($shipment) {
             $currentPos = $shipment->getCurrentPosition();
+            $mapRouteData = MaritimeSeaRouteService::buildShipmentMapRoute($shipment);
+            $seaRoute = $mapRouteData['sea_route'] ?? [];
             $weather = $this->externalApiService->getWeather($currentPos['latitude'], $currentPos['longitude']);
         }
 
-        return view('tracking.public', compact('shipment', 'trackingNumber', 'currentPos', 'weather'));
+        return view('tracking.public', compact('shipment', 'trackingNumber', 'currentPos', 'weather', 'seaRoute'));
     }
 }

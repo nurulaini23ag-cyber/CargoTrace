@@ -351,19 +351,21 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        // Collect cleaned waypoints
-        const waypoints = [
-            [originLat, originLon]
-        ];
-
-        @foreach($shipment->trackingEvents as $ev)
-            @if($ev->latitude && $ev->longitude)
-                waypoints.push([{{ $ev->latitude }}, {{ $ev->longitude }}]);
-            @endif
-        @endforeach
-
-        waypoints.push([realCurrentLat, realCurrentLon]);
-        waypoints.push([destLat, destLon]);
+        // Collect navigable ocean sea-lane waypoints (identical to Global Map)
+        const serverSeaRoute = @json($seaRoute ?? []);
+        let waypoints = [];
+        if (Array.isArray(serverSeaRoute) && serverSeaRoute.length >= 2) {
+            waypoints = serverSeaRoute;
+        } else {
+            waypoints = [[originLat, originLon]];
+            @foreach($shipment->trackingEvents as $ev)
+                @if($ev->latitude && $ev->longitude)
+                    waypoints.push([{{ $ev->latitude }}, {{ $ev->longitude }}]);
+                @endif
+            @endforeach
+            waypoints.push([realCurrentLat, realCurrentLon]);
+            waypoints.push([destLat, destLon]);
+        }
 
         const cleanedWp = [];
         for (let i = 0; i < waypoints.length; i++) {

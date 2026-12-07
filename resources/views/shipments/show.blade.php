@@ -804,21 +804,21 @@
         const currentProgress = {{ $currentPos['progress_percent'] }};
         const vesselName = {!! json_encode($shipment->vessel_name ?? $shipment->vessel_carrier ?? 'MSC Amsterdam') !!};
 
-        // Complete voyage milestones array
-        const rawRoutePoints = [
-            [originLat, originLon]
-        ];
-
-        // Add intermediate tracking waypoints
-        @foreach($shipment->trackingEvents as $ev)
-            @if($ev->latitude && $ev->longitude)
-                rawRoutePoints.push([{{ $ev->latitude }}, {{ $ev->longitude }}]);
-            @endif
-        @endforeach
-
-        // Ensure current real-world position is included in the nautical route
-        rawRoutePoints.push([currentLat, currentLon]);
-        rawRoutePoints.push([destLat, destLon]);
+        // Complete navigable ocean sea-lane waypoints (identical to Global Map)
+        const serverSeaRoute = @json($seaRoute ?? []);
+        let rawRoutePoints = [];
+        if (Array.isArray(serverSeaRoute) && serverSeaRoute.length >= 2) {
+            rawRoutePoints = serverSeaRoute;
+        } else {
+            rawRoutePoints = [[originLat, originLon]];
+            @foreach($shipment->trackingEvents as $ev)
+                @if($ev->latitude && $ev->longitude)
+                    rawRoutePoints.push([{{ $ev->latitude }}, {{ $ev->longitude }}]);
+                @endif
+            @endforeach
+            rawRoutePoints.push([currentLat, currentLon]);
+            rawRoutePoints.push([destLat, destLon]);
+        }
 
         // Remove immediate duplicates if any
         const cleanedWaypoints = [];

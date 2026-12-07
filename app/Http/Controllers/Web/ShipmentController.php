@@ -10,6 +10,7 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\ExternalApiService;
+use App\Services\MaritimeSeaRouteService;
 use App\Services\ShipmentService;
 use App\Services\TrackingService;
 use DomainException;
@@ -170,13 +171,15 @@ class ShipmentController extends Controller
             abort(403, 'Unauthorized access: You can only view your own shipments.');
         }
 
-        // Fetch live position ("di mana barang itu sudah sampai") and weather context
+        // Fetch live position ("di mana barang itu sudah sampai"), ocean sea-lane route, and weather context
         $currentPos = $shipment->getCurrentPosition();
+        $mapRouteData = MaritimeSeaRouteService::getShipmentTransitRoute($shipment);
+        $seaRoute = $mapRouteData['sea_route'] ?? [];
         $weather = $this->externalApiService->getWeather($currentPos['latitude'], $currentPos['longitude']);
 
         $locations = Location::all();
 
-        return view('shipments.show', compact('shipment', 'weather', 'locations', 'currentPos'));
+        return view('shipments.show', compact('shipment', 'weather', 'locations', 'currentPos', 'seaRoute'));
     }
 
     /**
