@@ -181,9 +181,17 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" onclick="clearActiveVesselFocus()" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer border border-white/20 transition">
-                        ✕ Close Focus
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+                            <a id="focus-view-shipment-btn" href="#"
+                               class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-[11px] font-bold transition shadow-xs">
+                                👁️ View Shipment &rarr;
+                            </a>
+                        @endif
+                        <button type="button" onclick="clearActiveVesselFocus()" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer border border-white/20 transition">
+                            ✕ Close Focus
+                        </button>
+                    </div>
                 </div>
 
                 <!-- The Leaflet Canvas -->
@@ -349,6 +357,18 @@
                         @if(!empty($s['is_signal_offline']))
                         <div class="mt-2 px-2 py-1 bg-amber-50 rounded-lg border border-amber-300 text-amber-900 text-[10px] font-bold flex items-center gap-1.5 shadow-xs">
                             <span class="truncate">{{ $s['signal_label'] ?? '⚠️ Offline Signal (Last Known Position)' }}</span>
+                        </div>
+                        @endif
+
+                        @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+                        <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex justify-end">
+                            <a href="{{ route('shipments.show', $s['id']) }}"
+                               onclick="event.stopPropagation();"
+                               class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-sky-600 text-white text-[11px] font-bold rounded-lg shadow-xs transition">
+                                <span>👁️</span>
+                                <span>View Shipment</span>
+                                <span>&rarr;</span>
+                            </a>
                         </div>
                         @endif
 
@@ -562,6 +582,11 @@
         currentFocusShipmentId = id;
         const s = fleetShipments.find(item => item.id === id);
         if (!s) return;
+
+        const focusViewBtn = document.getElementById('focus-view-shipment-btn');
+        if (focusViewBtn) {
+            focusViewBtn.href = `/shipments/${s.id}`;
+        }
 
         // Highlight vessel card in left drawer
         document.querySelectorAll('.vessel-card').forEach(c => {
