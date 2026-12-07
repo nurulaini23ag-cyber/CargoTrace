@@ -139,6 +139,15 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
+                    @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()) && ($hiddenCount ?? 0) > 0)
+                        <form action="{{ route('map.restore_hidden') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                                👁️ Tampilkan {{ $hiddenCount }} Kapal Selesai
+                            </button>
+                        </form>
+                    @endif
                     <span id="map-waypoints-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
                         {{ count($mapShipments) }} Vessels
                     </span>
@@ -361,7 +370,26 @@
                         @endif
 
                         @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
-                        <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex justify-end">
+                        <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
+                            @if($s['status_type'] === 'DELIVERED')
+                                <form action="{{ route('map.hide_shipment', $s['id']) }}" method="POST"
+                                      onclick="event.stopPropagation();"
+                                      data-confirm="Kapal {{ $s['vessel_name'] }} ({{ $s['number'] }}) sudah selesai tiba. Hilangkan dari tampilan peta?"
+                                      data-confirm-title="Hilangkan Kapal dari Peta"
+                                      data-confirm-tone="danger"
+                                      data-confirm-ok="Ya, Hilangkan"
+                                      class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg shadow-xs transition cursor-pointer">
+                                        <span>✕</span>
+                                        <span>Hilangkan</span>
+                                    </button>
+                                </form>
+                            @else
+                                <span></span>
+                            @endif
+
                             <a href="{{ route('shipments.show', $s['id']) }}"
                                onclick="event.stopPropagation();"
                                class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-sky-600 text-white text-[11px] font-bold rounded-lg shadow-xs transition">

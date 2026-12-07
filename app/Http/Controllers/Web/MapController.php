@@ -7,6 +7,7 @@ use App\Models\Carrier;
 use App\Models\Shipment;
 use App\Services\MaritimeSeaRouteService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -33,6 +34,8 @@ class MapController extends Controller
         if ($user && $user->isCustomer()) {
             $query->where('customer_id', $user->id);
         }
+
+        $query->where('hidden_from_map', false);
 
         // Apply filters
         if ($request->filled('commodity')) {
@@ -281,7 +284,9 @@ class MapController extends Controller
             'cocoa' => $mapShipments->filter(fn($s) => $s['commodity'] === 'COCOA')->count(),
         ];
 
-        return view('map.index', compact('mapShipments', 'carriers', 'stats'));
+        $hiddenCount = Shipment::where('hidden_from_map', true)->count();
+
+        return view('map.index', compact('mapShipments', 'carriers', 'stats', 'hiddenCount'));
     }
 
     /**
@@ -295,6 +300,8 @@ class MapController extends Controller
         if ($user && $user->isCustomer()) {
             $query->where('customer_id', $user->id);
         }
+
+        $query->where('hidden_from_map', false);
 
         $shipments = $query->get()->map(function (Shipment $s) {
             return [
@@ -311,5 +318,31 @@ class MapController extends Controller
             'status' => 'success',
             'data' => $shipments,
         ]);
+    }
+
+    /**
+     * Hide a delivered shipment from the global map without deleting its record.
+     */
+    public function hideFromMap(int $id): RedirectResponse
+    {
+        $shipment = Shipment::findOrFail($id);
+
+        if (!in_array($shipment->current_status, [Shipment::STATUS_DELIVERED, Shipment::WORKFLOW_DELIVERED], true)) {
+            return back()->with('warning', "Hanya kapal yang sudah berstatus DELIVERED (sampai tujuan) yang dapat dihilangkan dari peta.");
+        }
+
+        $shipment->update(['hidden_from_map' => true]);
+
+        return back()->with('success', "Kapal {$shipment->shipment_number} berhasil dihilangkan dari peta.");
+    }
+
+    /**
+     * Restore all delivered shipments that were hidden from the map.
+     */
+    public function restoreHidden(): RedirectResponse
+    {
+        Shipment::where('hidden_from_map', true)->update(['hidden_from_map' => false]);
+
+        return back()->with('success', 'Seluruh kapal selesai yang sempat disembunyikan kini ditampilkan kembali di peta.');
     }
 }

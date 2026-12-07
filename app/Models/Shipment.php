@@ -92,11 +92,13 @@ class Shipment extends Model
         'delay_severity',
         'delay_reason',
         'special_instructions',
+        'hidden_from_map',
     ];
 
     protected function casts(): array
     {
         return [
+            'hidden_from_map' => 'boolean',
             'weight' => 'float',
             'volume' => 'float',
             'quantity' => 'float',

@@ -97,6 +97,10 @@ Route::middleware('auth')->group(function () {
 
         // Commodity Products Management (Admin & Operator CRUD)
         Route::resource('products', ProductController::class)->except(['show']);
+
+        // Global Map Cleanup for Delivered Shipments (Admin & Operator)
+        Route::post('/shipments/{id}/hide-from-map', [MapController::class, 'hideFromMap'])->name('map.hide_shipment');
+        Route::post('/map/restore-hidden', [MapController::class, 'restoreHidden'])->name('map.restore_hidden');
     });
 
     // Administrator Only Routes
