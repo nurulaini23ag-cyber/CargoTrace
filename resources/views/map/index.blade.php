@@ -629,11 +629,19 @@
         // Update AIS Telemetry HUD Bar
         updateAisTelemetryHud(s, s.current_position.bearing || 0, s.progress_percent || 0);
 
-        // Setup dense route for live AIS simulation
+        // Setup dense route for live AIS simulation anchored at exact current_position
         simRoutePoints = buildDenseRoute(s.sea_route);
-        if (simRoutePoints.length > 0) {
-            const pct = Math.max(0, Math.min(100, s.progress_percent || 0));
-            simCurrentIndex = Math.floor((pct / 100) * (simRoutePoints.length - 1));
+        if (simRoutePoints.length > 0 && s.current_position) {
+            let minDist = Infinity;
+            let bestIdx = 0;
+            for (let i = 0; i < simRoutePoints.length; i++) {
+                const d = Math.hypot(simRoutePoints[i].lat - s.current_position.latitude, simRoutePoints[i].lng - s.current_position.longitude);
+                if (d < minDist) {
+                    minDist = d;
+                    bestIdx = i;
+                }
+            }
+            simCurrentIndex = bestIdx;
         }
 
         // Update top active vessel banner
@@ -1139,8 +1147,8 @@
                         html: vesselMarkerHtml,
                         className: 'gmap-vessel-marker',
                         iconSize: [140, 80],
-                        iconAnchor: [70, 48],
-                        popupAnchor: [0, -48]
+                        iconAnchor: [70, 35],
+                        popupAnchor: [0, -35]
                     }),
                     zIndexOffset: isDelayed ? 950 : (isDelivered ? 850 : (isStaged ? 800 : 900))
                 }).addTo(fleetMap);
@@ -1264,7 +1272,7 @@
         aisSimInterval = setInterval(() => {
             if (aisSimSpeed === 0 || !currentFocusShipmentId || simRoutePoints.length < 2) return;
             const s = fleetShipments.find(item => item.id === currentFocusShipmentId);
-            if (!s || s.status_type === 'DELIVERED' || s.status_type === 'STAGED') return;
+            if (!s || s.status_type === 'DELIVERED' || s.status_type === 'STAGED' || s.status_type === 'DELAYED') return;
 
             simTickCounter++;
             // Realistic 1-hour pace at 1x Real (~9s per waypoint step), 5x = ~1.8s, 20x = ~0.45s
@@ -1280,6 +1288,17 @@
             const vMarker = vesselMarkers[s.id];
             if (pt && vMarker) {
                 vMarker.setLatLng([pt.lat, pt.lng]);
+
+                // Keep solid (traveled) and dashed (remaining) polylines joined at the exact ship position
+                const travPoly = shipmentTraveledPolylines[s.id];
+                const remPoly = shipmentRemainingPolylines[s.id];
+                if (travPoly) {
+                    travPoly.setLatLngs(simRoutePoints.slice(0, simCurrentIndex + 1).map(p => [p.lat, p.lng]));
+                }
+                if (remPoly) {
+                    remPoly.setLatLngs(simRoutePoints.slice(simCurrentIndex).map(p => [p.lat, p.lng]));
+                }
+
                 const pct = (simCurrentIndex / (simRoutePoints.length - 1)) * 100;
                 updateAisTelemetryHud(s, pt.bearing, pct);
             }

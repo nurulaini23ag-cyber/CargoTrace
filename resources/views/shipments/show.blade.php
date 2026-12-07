@@ -936,7 +936,7 @@
 
         // 4. Fixed Real-Time Anchor Beacon for Current Cargo Location ("Di mana barang sudah sampai")
         const currentBeaconHtml = `
-            <div class="relative flex items-center justify-center pointer-events-auto" style="width: 36px; height: 36px; margin-left: -18px; margin-top: -18px;">
+            <div class="relative flex items-center justify-center pointer-events-auto" style="width: 36px; height: 36px;">
                 <span class="animate-ping absolute inline-flex h-9 w-9 rounded-full bg-amber-400 opacity-75"></span>
                 <span class="absolute inline-flex h-6 w-6 rounded-full bg-amber-500 opacity-50"></span>
                 <div class="relative inline-flex rounded-full h-7 w-7 bg-amber-600 border-2 border-white shadow-xl items-center justify-center text-white text-xs font-black">
@@ -1018,7 +1018,7 @@
 
         // 7. Custom Moving Vessel Marker (Shopee-Style Animated Cargo Ship with White Speech Bubble & Red Pin)
         const movingVesselHtml = `
-            <div class="shopee-ship-marker-wrapper relative flex flex-col items-center pointer-events-auto" style="width: 140px; margin-left: -70px; margin-top: -65px;">
+            <div class="shopee-ship-marker-wrapper relative flex flex-col items-center pointer-events-auto" style="width: 140px;">
                 <!-- White Speech Bubble Callout (Shopee 'Memproses pesanan' / 'Kapal Sedang Berlayar') -->
                 <div class="relative bg-white text-slate-900 font-extrabold text-[11px] px-3 py-1 rounded-md shadow-xl border border-slate-200 whitespace-nowrap flex items-center justify-center">
                     <span id="ship-badge-text">Memproses pesanan</span>
@@ -1060,8 +1060,8 @@
             html: movingVesselHtml,
             className: 'shopee-moving-vessel-marker',
             iconSize: [140, 75],
-            iconAnchor: [70, 65],
-            popupAnchor: [0, -65]
+            iconAnchor: [70, 56],
+            popupAnchor: [0, -56]
         });
 
         const startPt = densePoints[0] || { lat: originLat, lng: originLon };
