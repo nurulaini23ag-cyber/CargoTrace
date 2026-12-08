@@ -53,7 +53,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                             </svg>
                         </div>
-                        <input type="email" name="email" id="email" required autofocus value="{{ old('email', 'admin@cargotrace.test') }}"
+                        <input type="email" name="email" id="email" required autofocus value="{{ old('email') }}" placeholder="nama@perusahaan.com"
                             class="block w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:border-sky-600 focus:ring-1 focus:ring-sky-600 text-sm transition">
                     </div>
                     @error('email')
@@ -69,7 +69,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                             </svg>
                         </div>
-                        <input type="password" name="password" id="password" required value="password"
+                        <input type="password" name="password" id="password" required placeholder="••••••••"
                             class="block w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:border-sky-600 focus:ring-1 focus:ring-sky-600 text-sm transition">
                     </div>
                     @error('password')
@@ -96,40 +96,11 @@
                 </div>
             </form>
 
-            <!-- Quick Demo Accounts  -->
-            <div class="mt-6 pt-5 border-t border-slate-100">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quick Demo Login (1-Click Fill)</span>
-                    
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="fillCreds('admin@cargotrace.test', 'password')"
-                        class="text-xs py-2 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 font-semibold transition text-center shadow-sm">
-                        Admin
-                    </button>
-                    <button type="button" onclick="fillCreds('operator@cargotrace.test', 'password')"
-                        class="text-xs py-2 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200/80 font-semibold transition text-center shadow-sm">
-                        Operator
-                    </button>
-                    <button type="button" onclick="fillCreds('customer@cargotrace.test', 'password')"
-                        class="text-xs py-2 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200/80 font-semibold transition text-center shadow-sm">
-                        Customer
-                    </button>
-                </div>
-            </div>
-
-            <div class="mt-5 text-center text-xs text-slate-500">
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
                 New trade partner?
                 <a href="{{ route('register') }}" class="font-bold text-sky-600 hover:text-sky-500 underline ml-0.5">Register Customer Account</a>
             </div>
         </div>
     </div>
 </div>
-
-<script>
-function fillCreds(email, password) {
-    document.getElementById('email').value = email;
-    document.getElementById('password').value = password;
-}
-</script>
 @endsection

@@ -19,7 +19,7 @@ class LandingPageTest extends TestCase
         $response->assertSee('Coffee & Cocoa', false);
         $response->assertSee('COCOA LOGISTICS');
         $response->assertSee('COFFEE LOGISTICS');
-        $response->assertSee('admin@cargotrace.com');
+        $response->assertSee('Lacak Kargo Laut');
     }
 
     public function test_authenticated_user_visiting_home_redirects_to_dashboard(): void

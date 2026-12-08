@@ -71,11 +71,11 @@
                         <span>&rarr;</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 text-xs font-bold text-[#E8D7B9] hover:text-white transition">
-                        Masuk
+                    <a href="{{ route('register') }}" class="px-4 py-2 text-xs font-bold text-[#E8D7B9] hover:text-white transition">
+                        Daftar
                     </a>
                     <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl bg-[#C49A55] hover:bg-[#b38944] text-slate-900 font-extrabold text-xs transition shadow-md">
-                        Demo Login &rarr;
+                        Masuk &rarr;
                     </a>
                 @endauth
             </div>
@@ -358,63 +358,6 @@
                     <p class="text-xs text-slate-600 leading-relaxed">
                         16+ endpoint REST API lengkap dengan Sanctum Bearer Token, status transition, webhook support, dan koleksi Postman siap impor.
                     </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Interactive Demo Credentials Section for Reviewers -->
-    <section class="py-16 bg-white border-t border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-gradient-to-r from-[#38251D] via-[#4A3227] to-[#292421] rounded-3xl p-6 sm:p-10 text-white shadow-xl border border-[#C49A55]/30">
-                <div class="max-w-2xl">
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C49A55] text-slate-900">
-                        AKSES PENGUJIAN PENILAI / DOSEN
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-serif-heading mt-2">
-                        Akun Demo Siap Uji (Quick Login)
-                    </h2>
-                    <p class="text-xs sm:text-sm text-[#E8D7B9] mt-1">
-                        Sistem telah disiapkan dengan kredensial untuk seluruh tingkatan pengguna (Admin, Operator, Customer).
-                    </p>
-                </div>
-
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Admin -->
-                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
-                        <div class="text-[10px] uppercase font-bold text-[#C49A55]">Role: Administrator</div>
-                        <div class="text-sm font-bold text-white mt-1">admin@cargotrace.com</div>
-                        <div class="text-xs text-[#E8D7B9] font-mono mt-0.5">password: password123</div>
-                        <div class="mt-3">
-                            <a href="{{ route('login') }}" class="w-full inline-block text-center px-3 py-1.5 rounded-lg bg-[#C49A55] hover:bg-[#b38944] text-slate-900 text-xs font-extrabold transition">
-                                Masuk sebagai Admin
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Operator -->
-                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
-                        <div class="text-[10px] uppercase font-bold text-[#C49A55]">Role: Operator Logistik</div>
-                        <div class="text-sm font-bold text-white mt-1">operator@cargotrace.com</div>
-                        <div class="text-xs text-[#E8D7B9] font-mono mt-0.5">password: password123</div>
-                        <div class="mt-3">
-                            <a href="{{ route('login') }}" class="w-full inline-block text-center px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold transition">
-                                Masuk sebagai Operator
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Customer -->
-                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
-                        <div class="text-[10px] uppercase font-bold text-[#C49A55]">Role: Customer (Importer)</div>
-                        <div class="text-sm font-bold text-white mt-1">customer1@cargotrace.com</div>
-                        <div class="text-xs text-[#E8D7B9] font-mono mt-0.5">password: password123</div>
-                        <div class="mt-3">
-                            <a href="{{ route('login') }}" class="w-full inline-block text-center px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold transition">
-                                Masuk sebagai Customer
-                            </a>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
