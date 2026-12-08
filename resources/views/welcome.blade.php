@@ -363,6 +363,63 @@
         </div>
     </section>
 
+    <!-- Portal Akses Peran Sistem (Admin, Operator, Customer) -->
+    <section class="py-16 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-r from-[#38251D] via-[#4A3227] to-[#292421] rounded-3xl p-6 sm:p-10 text-white shadow-xl border border-[#C49A55]/30">
+                <div class="max-w-2xl">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C49A55] text-slate-900">
+                        PORTAL AKSES PENGGUNA
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-serif-heading mt-2">
+                        Akses Peran Sistem (Admin, Operator &amp; Customer)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[#E8D7B9] mt-1">
+                        Pilih peran masuk sesuai hak akses operasional Anda pada platform CargoTrace.
+                    </p>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Admin -->
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <div class="text-[10px] uppercase font-bold text-[#C49A55]">Role: Administrator</div>
+                        <div class="text-sm font-bold text-white mt-1">admin@cargotrace.test</div>
+                        <div class="text-xs text-[#E8D7B9] font-mono mt-0.5">password: password</div>
+                        <div class="mt-3">
+                            <a href="{{ route('login') }}" class="w-full inline-block text-center px-3 py-1.5 rounded-lg bg-[#C49A55] hover:bg-[#b38944] text-slate-900 text-xs font-extrabold transition">
+                                Masuk sebagai Admin
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Operator -->
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <div class="text-[10px] uppercase font-bold text-[#C49A55]">Role: Operator Logistik</div>
+                        <div class="text-sm font-bold text-white mt-1">operator@cargotrace.test</div>
+                        <div class="text-xs text-[#E8D7B9] font-mono mt-0.5">password: password</div>
+                        <div class="mt-3">
+                            <a href="{{ route('login') }}" class="w-full inline-block text-center px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold transition">
+                                Masuk sebagai Operator
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Customer -->
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <div class="text-[10px] uppercase font-bold text-[#C49A55]">Role: Customer (Importer)</div>
+                        <div class="text-sm font-bold text-white mt-1">customer@cargotrace.test</div>
+                        <div class="text-xs text-[#E8D7B9] font-mono mt-0.5">password: password</div>
+                        <div class="mt-3">
+                            <a href="{{ route('login') }}" class="w-full inline-block text-center px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold transition">
+                                Masuk sebagai Customer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer class="bg-[#292421] text-white py-10 border-t border-slate-800 text-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
