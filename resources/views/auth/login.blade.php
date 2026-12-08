@@ -96,11 +96,39 @@
                 </div>
             </form>
 
-            <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+            <!-- Quick Role Fill Buttons (Admin, Operator, Customer) -->
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Akses Cepat Peran (1-Klik Isi)</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="fillCreds('admin@cargotrace.test', 'password')"
+                        class="text-xs py-2 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 font-semibold transition text-center shadow-sm cursor-pointer">
+                        Admin
+                    </button>
+                    <button type="button" onclick="fillCreds('operator@cargotrace.test', 'password')"
+                        class="text-xs py-2 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200/80 font-semibold transition text-center shadow-sm cursor-pointer">
+                        Operator
+                    </button>
+                    <button type="button" onclick="fillCreds('customer@cargotrace.test', 'password')"
+                        class="text-xs py-2 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200/80 font-semibold transition text-center shadow-sm cursor-pointer">
+                        Customer
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center text-xs text-slate-500">
                 New trade partner?
                 <a href="{{ route('register') }}" class="font-bold text-sky-600 hover:text-sky-500 underline ml-0.5">Register Customer Account</a>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+function fillCreds(email, password) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = password;
+}
+</script>
 @endsection
