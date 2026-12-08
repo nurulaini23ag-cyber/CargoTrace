@@ -48,7 +48,7 @@
             <div class="flex items-center justify-between h-16 gap-2">
                 <!-- Brand / Logo -->
                 <div class="flex items-center space-x-2 shrink-0">
-                    <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
+                    <a href="{{ Auth::check() ? route('dashboard') : route('home') }}" class="flex items-center space-x-2">
                         <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-white shadow text-sm">
                             CT
                         </div>
